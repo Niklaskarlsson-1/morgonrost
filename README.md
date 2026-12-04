@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Morgonrost
 
-## Getting Started
+En webbutik för ett påhittat kafferosteri, byggd som portfolioprojekt. Fokus ligger på det en riktig e-handel behöver: filter som går att dela som länk, en varukorg som klarar flikar och omladdningar, en kassa med validering och moms, ett lager som inte kan översäljas, inloggning, tillgänglighet och tester.
 
-First, run the development server:
+> Det här är en demobutik. Inga betalningar görs och inga varor skickas.
+
+![Startsidan](docs/startsida.png)
+
+| Produktlista med filter | Kassa |
+| --- | --- |
+| ![Produktlistan](docs/produkter.png) | ![Kassan](docs/kassa.png) |
+
+## Funktioner
+
+**Handla**
+- Produktlista med filter för kategori, rostgrad, ursprung, pris och rea, med sortering och sidor. Filtren ligger i URL:en, så en filtrerad lista går att dela och bakåtknappen fungerar. Varje filter visar hur många träffar det ger.
+- Sökning med förslag medan man skriver. Den tål accenter och stora bokstäver och går att styra med tangentbordet.
+- Produktsidor med bildgalleri, val av storlek och malning, lagerstatus ("Bara 3 kvar"), recensioner och liknande produkter.
+- Varukorg som sparas i webbläsaren och hålls i synk mellan flikar. När man lägger till något öppnas en panel som visar hur mycket som saknas till fri frakt.
+
+**Kassa och order**
+- Kassa i fyra steg med validering per fält och en felsammanfattning som får fokus och länkar till varje fel.
+- Moms per momssats: 12 % på kaffe, 25 % på utrustning och frakt. Rabattkoden `VALKOMMEN10` räknas per rad så att momsen blir rätt.
+- Servern räknar alltid om priserna. Lagret minskas i samma transaktion som ordern skapas, med villkoret `quantity >= antal`, så två kunder kan aldrig köpa den sista påsen samtidigt. Det finns ett test för just det fallet.
+- Orderbekräftelse via en lång slumpad länk, så att gäster kan se sin order utan konto.
+
+**Konto**
+- Skapa konto, logga in och logga ut. Lösenord hashas med scrypt. Sessionen är en slumpad token i en httpOnly-cookie, och databasen sparar bara tokenens hash.
+- På Mina sidor finns orderhistoriken. Namn och e-post fylls i automatiskt i kassan.
+- Inloggningen avslöjar inte vilka e-postadresser som har konto, och omdirigeringen efter inloggning tillåter bara adresser på den egna sajten.
+
+**Kvalitet**
+- Tillgänglighet (mål WCAG 2.1 AA): semantisk HTML, länk för att hoppa till innehållet, synligt fokus, ARIA-combobox för sökningen och `aria-live` för ändringar. Filtren är ett vanligt formulär och fungerar utan JavaScript. Varje end-to-end-körning kontrollerar sju sidor med axe.
+- SEO: metadata per sida, JSON-LD för produkter, `sitemap.xml`, `robots.txt` och delningsbild (Open Graph). Okända produkter ger en riktig 404.
+- Prestanda: produktkatalogen ligger i koden, så alla sidor förrenderas. Bara det som verkligen är dynamiskt, som lagersaldo och inloggning, strömmas in (Partial Prerendering).
+
+## Teknik
+
+| | |
+| --- | --- |
+| Ramverk | Next.js 16 (App Router, Server Actions, Cache Components/PPR), React 19 |
+| Språk | TypeScript |
+| Styling | Tailwind CSS 4 |
+| Databas | PostgreSQL med Prisma |
+| Validering | Zod, samma schema i webbläsaren och på servern |
+| Tester | Vitest (enhets- och integrationstester mot riktig Postgres), Playwright och axe |
+| CI | GitHub Actions: lint, typer, tester, bygge och end-to-end |
+
+### Viktiga val
+
+- **Katalogen ligger i kod, lager och ordrar i databasen.** Produkter ändras sällan och kan då förrenderas och typkontrolleras. Saldon och ordrar ändras hela tiden och ligger i Postgres.
+- **Priser i öre som heltal.** Inga flyttalsfel i summor och moms.
+- **Varukorgen ligger i klienten.** Den är snabb och kräver inget konto. Servern litar aldrig på den: den läser bara vilka artiklar och hur många, och räknar sedan om allt.
+- **Ingen Docker krävs.** Lokalt används [embedded-postgres](https://github.com/leinelissen/embedded-postgres), som startar automatiskt med `npm run dev`. Testerna startar en egen, tillfällig databas.
+
+## Kom igång
+
+Kräver Node.js 20 eller senare.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run setup   # skapar .env, migrerar och fyller databasen
+npm run dev     # startar databasen och Next.js på http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Demokonto: `demo@morgonrost.test` / `kaffe1234`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Tester
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test            # Vitest: varukorg, filter, kassa och order mot en tillfällig Postgres
+npm run test:e2e    # Playwright: köpflödet på dator och mobil, plus axe-kontroller
+npm run lint
+npm run typecheck
+```
 
-## Learn More
+## Driftsättning
 
-To learn more about Next.js, take a look at the following resources:
+`render.yaml` sätter upp en webbtjänst och en PostgreSQL-databas på [Render](https://render.com) ("New → Blueprint"). Migrationerna och lagersaldot körs vid varje bygge. Seedningen skriver aldrig över befintlig data.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Fungerar även med andra värdar och databaser (t.ex. Vercel och Neon). Sätt `DATABASE_URL` och kör `npx prisma migrate deploy && npm run db:seed` en gång.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Projektstruktur
 
-## Deploy on Vercel
+```
+src/
+  app/            sidor, server actions, sitemap, robots och delningsbild
+  components/     UI uppdelat per område (cart, checkout, product, listing, layout, account, order)
+  lib/            affärslogik utan UI: katalog, varukorg och priser, filter, kassa, order, inloggning
+prisma/           schema, migrationer och seed
+scripts/          lokal databas, setup och skärmbilder
+tests/unit/       Vitest
+tests/e2e/        Playwright
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Vad som inte finns (än)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Riktig betalning.** Betalsätten är bara demo. Nästa steg vore Stripe Checkout med webhooks som markerar ordern betald.
+- **Engelska.** All text är på svenska.
+- **Administration.** Ingen adminpanel för ordrar och lager. Status ändras direkt i databasen.
+- **Mejl.** Ingen orderbekräftelse skickas.

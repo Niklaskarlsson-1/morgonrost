@@ -1,69 +1,161 @@
-import Image from "next/image";
+import Link from 'next/link';
+import { ProductImage } from '@/components/ProductImage';
+import { ProductGrid } from '@/components/product/ProductCard';
+import { CATEGORIES, getProduct, PRODUCTS } from '@/lib/catalog';
+
+// Startsidan bygger bara på katalogen, så den förrenderas helt vid bygget.
+
+const bestsellers = [...PRODUCTS].sort((a, b) => b.popularity - a.popularity).slice(0, 4);
+const newest = [...PRODUCTS].sort((a, b) => b.addedAt.localeCompare(a.addedAt)).slice(0, 4);
+const featured = getProduct('huehuetenango-la-esperanza')!;
+const heroBags = ['yirgacheffe-kochere', 'espresso-nattuggla', 'huila-el-mirador'].map((s) => getProduct(s)!);
+
+const CATEGORY_IMAGES: Record<string, string> = {
+  kaffe: 'kirinyaga-karimikui',
+  espresso: 'espresso-solsken',
+  utrustning: 'droppbryggare-v-02',
+  tillbehor: 'mugg-stengods',
+};
+
+const USPS = [
+  { title: 'Nyrostat varje tisdag', text: 'Bönorna lämnar rosteriet inom fem dagar.' },
+  { title: 'Fri frakt över 499 kr', text: 'Till ombud i hela Sverige.' },
+  { title: '30 dagars öppet köp', text: 'Gillar du inte kaffet byter vi det.' },
+  { title: 'Direkthandel', text: 'Vi köper direkt från gårdarna.' },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <section className="relative overflow-hidden border-b border-line bg-[radial-gradient(ellipse_at_top_right,#f3dcc7,transparent_60%)]">
+        <div className="container-page grid items-center gap-10 py-14 md:grid-cols-2 md:py-20 lg:py-24">
+          <div className="animate-rise">
+            <p className="eyebrow">Specialkaffe från Göteborg</p>
+            <h1 className="mt-4 text-5xl leading-[1.02] font-semibold text-balance sm:text-6xl lg:text-7xl">
+              Kaffe som är värt att vakna för.
+            </h1>
+            <p className="mt-6 max-w-md text-lg text-muted">
+              Vi rostar små partier från gårdar vi känner, varje vecka. Hitta ditt nya favoritkaffe, eller grejerna
+              som gör det ännu godare.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/produkter?kategori=kaffe" className="btn-primary">
+                Handla kaffe
+              </Link>
+              <Link href="/produkter?sort=nyheter" className="btn-ghost">
+                Se nyheterna
+              </Link>
+            </div>
+          </div>
+          <div className="relative mx-auto aspect-[5/4] w-full max-w-lg" aria-hidden>
+            {heroBags.map((p, i) => (
+              <div
+                key={p.slug}
+                className={`absolute overflow-hidden rounded-[2rem] shadow-[var(--shadow-pop)] ${
+                  ['top-[12%] left-0 w-[48%] -rotate-6', 'top-0 left-[28%] z-10 w-[50%]', 'top-[16%] right-0 w-[46%] rotate-6'][i]
+                }`}
+              >
+                <ProductImage product={p} decorative className="aspect-[4/5] w-full" />
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      <section aria-label="Därför Morgonrost" className="border-b border-line bg-paper">
+        <ul className="container-page grid grid-cols-2 gap-6 py-8 lg:grid-cols-4">
+          {USPS.map((u) => (
+            <li key={u.title} className="flex gap-3">
+              <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-sand text-accent" aria-hidden>
+                <svg viewBox="0 0 20 20" className="size-4">
+                  <path d="m4 10.5 3.5 3.5L16 6" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <span>
+                <span className="block text-sm font-semibold">{u.title}</span>
+                <span className="block text-sm text-muted">{u.text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="container-page py-16" aria-labelledby="categories-title">
+        <h2 id="categories-title" className="text-3xl font-semibold">
+          Handla efter kategori
+        </h2>
+        <ul className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {CATEGORIES.map((c) => (
+            <li key={c.id}>
+              <Link href={`/produkter?kategori=${c.id}`} className="group block overflow-hidden rounded-[var(--radius-card)] bg-sand">
+                <ProductImage
+                  product={getProduct(CATEGORY_IMAGES[c.id])!}
+                  decorative
+                  className="aspect-[4/3] w-full transition duration-500 group-hover:scale-[1.04]"
+                />
+                <span className="block bg-paper px-4 py-3">
+                  <span className="block font-semibold group-hover:underline">{c.label}</span>
+                  <span className="mt-0.5 line-clamp-1 block text-sm text-muted">{c.description}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="container-page py-8" aria-labelledby="bestsellers-title">
+        <div className="flex items-end justify-between gap-4">
+          <h2 id="bestsellers-title" className="text-3xl font-semibold">
+            Mest sålda
+          </h2>
+          <Link href="/produkter" className="text-sm font-semibold text-accent hover:underline">
+            Se alla produkter
+          </Link>
         </div>
-      </main>
-    </div>
+        <div className="mt-8">
+          <ProductGrid products={bestsellers} />
+        </div>
+      </section>
+
+      <section className="container-page py-16" aria-labelledby="featured-title">
+        <div className="grid overflow-hidden rounded-[2rem] bg-espresso text-cream md:grid-cols-2">
+          <ProductImage product={featured} view="beans" decorative className="aspect-[4/3] h-full w-full md:aspect-auto" />
+          <div className="flex flex-col justify-center p-8 sm:p-12">
+            <p className="text-xs font-semibold tracking-[0.16em] text-[#f0b48e] uppercase">Månadens kaffe</p>
+            <h2 id="featured-title" className="mt-3 text-4xl font-semibold">
+              {featured.name}
+            </h2>
+            <p className="mt-4 text-cream/80">
+              Familjen Villatoro odlar kaffe på 1 750 meters höjd i Guatemalas högland. Den svala luften gör att
+              bären mognar långsamt och blir söta, med persika och honung i koppen.
+            </p>
+            <ul className="mt-6 flex flex-wrap gap-2" aria-label="Smaknoter">
+              {featured.notes!.map((n) => (
+                <li key={n} className="rounded-full border border-cream/25 px-3 py-1 text-sm">
+                  {n}
+                </li>
+              ))}
+            </ul>
+            <Link href={`/produkt/${featured.slug}`} className="btn mt-8 self-start bg-cream text-espresso hover:bg-white">
+              Läs mer och köp
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="container-page py-8" aria-labelledby="new-title">
+        <div className="flex items-end justify-between gap-4">
+          <h2 id="new-title" className="text-3xl font-semibold">
+            Nytt i sortimentet
+          </h2>
+          <Link href="/produkter?sort=nyheter" className="text-sm font-semibold text-accent hover:underline">
+            Alla nyheter
+          </Link>
+        </div>
+        <div className="mt-8">
+          <ProductGrid products={newest} />
+        </div>
+      </section>
+    </>
   );
 }

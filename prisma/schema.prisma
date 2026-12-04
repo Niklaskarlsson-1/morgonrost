@@ -1,0 +1,87 @@
+// Databasen innehåller det som ändras när butiken används: kunder, sessioner,
+// lagersaldo och ordrar. Produktinformationen ligger i src/lib/catalog.ts.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  sessions     Session[]
+  orders       Order[]
+}
+
+/// Inloggningar. id är en hash av token i cookien, så en läckt databas ger inga giltiga sessioner.
+model Session {
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+/// Lagersaldo per artikel (produkt plus storlek), t.ex. "huila-el-mirador:500g".
+model Stock {
+  sku       String   @id
+  quantity  Int
+  updatedAt DateTime @updatedAt
+}
+
+enum OrderStatus {
+  PAID
+  SHIPPED
+  CANCELLED
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  /// Ordernummer som visas för kunden, t.ex. 10042.
+  number         Int         @unique @default(autoincrement())
+  /// Hemlig länk till orderbekräftelsen, så att gäster kan se sin order.
+  publicToken    String      @unique
+  userId         String?
+  user           User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  status         OrderStatus @default(PAID)
+  email          String
+  name           String
+  phone          String
+  street         String
+  postalCode     String
+  city           String
+  shippingMethod String
+  paymentMethod  String
+  discountCode   String?
+  subtotal       Int
+  discount       Int
+  shipping       Int
+  vat            Int
+  total          Int
+  createdAt      DateTime    @default(now())
+  items          OrderItem[]
+
+  @@index([userId, createdAt])
+}
+
+model OrderItem {
+  id        String @id @default(cuid())
+  orderId   String
+  order     Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  slug      String
+  sku       String
+  name      String
+  variant   String
+  unitPrice Int
+  quantity  Int
+  vatRate   Int
+}

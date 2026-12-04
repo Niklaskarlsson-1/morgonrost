@@ -1,0 +1,22 @@
+# Render Blueprint: en webbtjänst och en PostgreSQL-databas.
+# Skapa med "New → Blueprint" i Render och peka på repot.
+services:
+  - type: web
+    name: morgonrost
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npx prisma migrate deploy && npm run db:seed && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: DATABASE_URL
+        fromDatabase:
+          name: morgonrost-db
+          property: connectionString
+
+databases:
+  - name: morgonrost-db
+    plan: free
+    databaseName: morgonrost

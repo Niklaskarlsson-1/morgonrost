@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint och typer
+        run: |
+          npm run lint
+          npm run typecheck
+
+      - name: Enhets- och integrationstester
+        run: npm test
+
+      - name: Förbered databasen
+        run: npm run setup
+
+      - name: Bygg
+        run: npm run build
+
+      - name: Installera Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end-tester
+        run: npm run test:e2e
+        env:
+          CI: true
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
