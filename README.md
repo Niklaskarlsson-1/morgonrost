@@ -2,7 +2,9 @@
 
 En webbutik för ett påhittat kafferosteri, byggd som portfolioprojekt. Fokus ligger på det en riktig e-handel behöver: filter som går att dela som länk, en varukorg som klarar flikar och omladdningar, en kassa med validering och moms, ett lager som inte kan översäljas, inloggning, tillgänglighet och tester.
 
-> Det här är en demobutik. Inga betalningar görs och inga varor skickas.
+**Live:** https://morgonrost.onrender.com (demokonto `demo@morgonrost.test` / `kaffe1234`)
+
+> Det här är en demobutik. Inga betalningar görs och inga varor skickas. Sidan ligger på Renders gratisnivå och kan ta upp till en minut att vakna efter en stunds inaktivitet.
 
 ![Startsidan](docs/startsida.png)
 
