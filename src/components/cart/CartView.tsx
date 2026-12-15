@@ -35,7 +35,7 @@ export function CartView() {
         {totals.lines.map((l) => (
           <li key={l.key} className="flex gap-4 py-5 sm:gap-6">
             <Link href={`/produkt/${l.product.slug}`} className="shrink-0" tabIndex={-1} aria-hidden>
-              <ProductImage product={l.product} decorative className="size-24 rounded-xl sm:size-28" />
+              <ProductImage product={l.product} decorative className="size-24 rounded-[2px] sm:size-28" />
             </Link>
             <div className="flex min-w-0 flex-1 flex-col">
               <div className="flex justify-between gap-4">

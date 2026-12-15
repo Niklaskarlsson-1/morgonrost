@@ -34,7 +34,7 @@ export default function CustomerServicePage() {
           <ul className="flex flex-wrap gap-2 lg:flex-col lg:gap-1">
             {SECTIONS.map((s) => (
               <li key={s.id}>
-                <a href={`#${s.id}`} className="block rounded-lg px-3 py-2 text-sm font-medium hover:bg-sand">
+                <a href={`#${s.id}`} className="block rounded-[2px] px-3 py-2 text-sm font-medium hover:bg-sand">
                   {s.label}
                 </a>
               </li>
@@ -87,7 +87,7 @@ export default function CustomerServicePage() {
                 </li>
               ))}
             </ul>
-            <p className="rounded-xl bg-sand px-4 py-3 text-sm">
+            <p className="rounded-[2px] bg-sand px-4 py-3 text-sm">
               Morgonrost är en demobutik byggd som portfolioprojekt. Inga riktiga betalningar görs och inga varor skickas.
             </p>
           </Section>

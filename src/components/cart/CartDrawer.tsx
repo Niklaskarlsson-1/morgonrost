@@ -68,14 +68,14 @@ function DrawerBody({ added, onClose }: { added: CartItem | null; onClose: () =>
         <h2 id="drawer-title" className="flex items-center gap-2 text-lg font-semibold">
           <CheckIcon /> Tillagd i varukorgen
         </h2>
-        <button type="button" onClick={onClose} className="rounded-full p-2 hover:bg-sand" aria-label="Stäng">
+        <button type="button" onClick={onClose} className="rounded-[2px] p-2 hover:bg-sand" aria-label="Stäng">
           <CloseIcon />
         </button>
       </div>
 
       {addedLine && (
         <div className="flex gap-4 border-b border-line px-5 py-5">
-          <ProductImage product={addedLine.product} className="size-20 shrink-0 rounded-xl" decorative />
+          <ProductImage product={addedLine.product} className="size-20 shrink-0 rounded-[2px]" decorative />
           <div className="min-w-0 flex-1">
             <p className="font-semibold">{addedLine.product.name}</p>
             {addedLine.variant && <p className="text-sm text-muted">{addedLine.variant}</p>}

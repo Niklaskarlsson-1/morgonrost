@@ -31,7 +31,7 @@ async function CheckoutWithUser() {
   return (
     <>
       {!user && (
-        <p className="mb-8 rounded-2xl bg-sand px-5 py-4 text-sm">
+        <p className="mb-8 rounded-[2px] bg-sand px-5 py-4 text-sm">
           Har du ett konto?{' '}
           <Link href="/logga-in?till=/kassa" className="font-semibold underline">
             Logga in

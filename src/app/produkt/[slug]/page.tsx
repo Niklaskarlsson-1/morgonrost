@@ -75,7 +75,7 @@ function ProductSkeleton() {
           <div className="skeleton h-5 w-full" />
           <div className="skeleton mt-8 h-8 w-24" />
           <div className="skeleton h-11 w-64" />
-          <div className="skeleton h-12 w-full rounded-full" />
+          <div className="skeleton h-12 w-full rounded-[2px]" />
         </div>
       </div>
     </div>
@@ -109,7 +109,7 @@ function ProductContent({ slug }: { slug: string }) {
           {product.badges && (
             <p className="mb-3 flex gap-2">
               {product.badges.map((b) => (
-                <span key={b} className="rounded-full bg-sand px-2.5 py-1 text-xs font-semibold">
+                <span key={b} className="rounded-[2px] bg-sand px-2.5 py-1 text-xs font-semibold">
                   {BADGE_LABELS[b]}
                 </span>
               ))}
@@ -135,7 +135,7 @@ function ProductContent({ slug }: { slug: string }) {
           {product.notes && (
             <ul className="mt-5 flex flex-wrap gap-2" aria-label="Smaknoter">
               {product.notes.map((n) => (
-                <li key={n} className="rounded-full border border-line bg-paper px-3 py-1 text-sm">
+                <li key={n} className="rounded-[2px] border border-line bg-paper px-3 py-1 text-sm">
                   {n}
                 </li>
               ))}
@@ -254,8 +254,8 @@ function Reviews({ product }: { product: Product }) {
               {counts.map(({ stars, n }) => (
                 <li key={stars} className="flex items-center gap-2 text-sm">
                   <span className="w-12 text-muted">{stars} stj.</span>
-                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-sand" aria-hidden>
-                    <span className="block h-full rounded-full bg-[#c98a1b]" style={{ width: `${(n / product.reviews.length) * 100}%` }} />
+                  <span className="h-2 flex-1 overflow-hidden rounded-[2px] bg-sand" aria-hidden>
+                    <span className="block h-full rounded-[2px] bg-[#c98a1b]" style={{ width: `${(n / product.reviews.length) * 100}%` }} />
                   </span>
                   <span className="w-4 text-right text-muted">{n}</span>
                 </li>

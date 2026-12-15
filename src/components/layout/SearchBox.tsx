@@ -66,7 +66,7 @@ export function SearchBox({ className = '', autoFocus = false, onNavigate }: { c
         autoFocus={autoFocus}
         enterKeyHint="search"
         placeholder="Sök kaffe, ursprung eller smak…"
-        className="w-full rounded-full border border-line bg-white py-2.5 pr-4 pl-10 text-sm placeholder:text-muted/80 focus:border-espresso focus:outline-none focus:ring-2 focus:ring-espresso/15"
+        className="w-full rounded-[2px] border border-line bg-white py-2.5 pr-4 pl-10 text-sm placeholder:text-muted/80 focus:border-espresso focus:outline-none focus:ring-2 focus:ring-espresso/15"
         value={q}
         onChange={(e) => {
           setQ(e.target.value);
@@ -90,7 +90,7 @@ export function SearchBox({ className = '', autoFocus = false, onNavigate }: { c
         }}
       />
       {showList && (
-        <div className="absolute top-full right-0 left-0 z-40 mt-2 overflow-hidden rounded-2xl border border-line bg-paper shadow-[var(--shadow-pop)] animate-rise">
+        <div className="absolute top-full right-0 left-0 z-40 mt-2 overflow-hidden rounded-[2px] border border-line bg-paper shadow-[var(--shadow-pop)] animate-rise">
           {results.length > 0 ? (
             <ul id={listId} role="listbox" aria-label="Sökförslag">
               {results.map((p, i) => (
@@ -104,7 +104,7 @@ export function SearchBox({ className = '', autoFocus = false, onNavigate }: { c
                   onClick={() => go(`/produkt/${p.slug}`)}
                   onMouseEnter={() => setActive(i)}
                 >
-                  <ProductImage product={p} className="size-10 shrink-0 rounded-lg" decorative />
+                  <ProductImage product={p} className="size-10 shrink-0 rounded-[2px]" decorative />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{p.name}</span>
                     <span className="block truncate text-xs text-muted">{p.origin ?? p.short}</span>

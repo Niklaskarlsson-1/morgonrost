@@ -16,14 +16,14 @@ export function FreeShippingBar({ left }: { left: number }) {
         )}
       </p>
       <div
-        className="mt-2 h-2 overflow-hidden rounded-full bg-sand"
+        className="mt-2 h-2 overflow-hidden rounded-[2px] bg-sand"
         role="progressbar"
         aria-label="Kvar till fri frakt"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={progress}
       >
-        <div className="h-full rounded-full bg-leaf transition-[width] duration-500" style={{ width: `${progress}%` }} />
+        <div className="h-full rounded-[2px] bg-leaf transition-[width] duration-500" style={{ width: `${progress}%` }} />
       </div>
     </div>
   );

@@ -9,20 +9,19 @@ import { SearchBox } from './SearchBox';
 export function SiteHeader() {
   return (
     <header className="no-print sticky top-0 z-30 border-b border-line bg-cream/90 backdrop-blur supports-[backdrop-filter]:bg-cream/75">
-      <div className="bg-espresso py-2 text-center text-xs font-medium text-cream sm:text-sm">
-        Fri frakt till ombud över 499 kr · Nyrostat varje tisdag
+      <div className="bg-espresso py-2 text-center font-mono text-xs text-cream">
+        Vi rostar på tisdagar<span className="hidden sm:inline"> · Fri frakt till ombud över 499 kr</span>
       </div>
       <div className="container-page flex h-16 items-center gap-3 lg:h-[72px] lg:gap-6">
         <MobileNav />
-        <Link href="/" className="flex items-center gap-2 font-display text-xl font-semibold tracking-tight sm:text-2xl">
-          <Logo />
+        <Link href="/" className="font-display text-2xl font-extrabold tracking-tight uppercase [font-stretch:75%] sm:text-[1.7rem]">
           Morgonrost
         </Link>
         <nav aria-label="Huvudmeny" className="hidden lg:block">
           <ul className="flex items-center gap-1">
             {NAV_LINKS.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="rounded-full px-3 py-2 text-sm font-medium hover:bg-sand">
+                <Link href={l.href} className="px-3 py-2 text-sm font-medium underline-offset-4 hover:underline">
                   {l.label}
                 </Link>
               </li>
@@ -50,7 +49,7 @@ function AccountLinkView({ signedIn, name }: { signedIn: boolean; name?: string 
   return (
     <Link
       href={signedIn ? '/mina-sidor' : '/logga-in'}
-      className="inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium hover:bg-sand"
+      className="inline-flex items-center gap-2 whitespace-nowrap rounded-[2px] px-3 py-2 text-sm font-medium hover:bg-sand"
       aria-label={signedIn ? 'Mina sidor' : 'Logga in'}
     >
       <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
@@ -62,12 +61,3 @@ function AccountLinkView({ signedIn, name }: { signedIn: boolean; name?: string 
   );
 }
 
-export function Logo({ className = 'size-8' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <circle cx="16" cy="16" r="16" fill="#a94a22" />
-      <ellipse cx="16" cy="16" rx="7" ry="10" fill="#fffdf9" transform="rotate(30 16 16)" />
-      <path d="M12.5 8.5 Q19 16 19.5 23.5" stroke="#a94a22" strokeWidth="2" fill="none" strokeLinecap="round" />
-    </svg>
-  );
-}

@@ -20,7 +20,7 @@ export default function LoginPage({ searchParams }: PageProps<'/logga-in'>) {
           if (await getCurrentUser()) redirect(next ?? '/mina-sidor');
           return (
             <>
-              <p className="mb-6 rounded-xl bg-sand px-4 py-3 text-sm">
+              <p className="mb-6 rounded-[2px] bg-sand px-4 py-3 text-sm">
                 Demokonto: <strong>demo@morgonrost.test</strong> / <strong>kaffe1234</strong>
               </p>
               <LoginForm next={next} />

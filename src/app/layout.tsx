@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from 'next';
-import { Fraunces, Inter } from 'next/font/google';
+import { Archivo, IBM_Plex_Mono } from 'next/font/google';
 import { CartDrawerProvider } from '@/components/cart/CartDrawer';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SITE_URL } from '@/lib/site';
 import './globals.css';
 
-const inter = Inter({ variable: '--font-inter', subsets: ['latin'], display: 'swap' });
-const fraunces = Fraunces({ variable: '--font-fraunces', subsets: ['latin'], display: 'swap', axes: ['opsz'] });
+const archivo = Archivo({ variable: '--font-archivo', subsets: ['latin'], display: 'swap', axes: ['wdth'] });
+const plexMono = IBM_Plex_Mono({ variable: '--font-plex-mono', subsets: ['latin'], weight: ['400', '500'], display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -18,16 +18,16 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#2a1d15',
+  themeColor: '#171411',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="sv" className={`${inter.variable} ${fraunces.variable} antialiased`}>
+    <html lang="sv" className={`${archivo.variable} ${plexMono.variable} antialiased`}>
       <body className="flex min-h-screen flex-col">
         <a
           href="#main"
-          className="sr-only-focusable fixed top-2 left-2 z-50 rounded-full bg-espresso px-4 py-2 text-sm font-semibold text-cream"
+          className="sr-only-focusable fixed top-2 left-2 z-50 rounded-[2px] bg-espresso px-4 py-2 text-sm font-semibold text-cream"
         >
           Hoppa till innehållet
         </a>

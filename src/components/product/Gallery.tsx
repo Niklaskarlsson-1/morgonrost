@@ -20,7 +20,7 @@ export function Gallery({ product }: { product: Product }) {
                 onClick={() => setCurrent(i)}
                 aria-pressed={i === current}
                 aria-label={`Visa bild ${i + 1} av ${views.length}: ${imageLabel(product, v)}`}
-                className="block overflow-hidden rounded-xl border-2 border-transparent transition aria-pressed:border-espresso"
+                className="block overflow-hidden rounded-[2px] border-2 border-transparent transition aria-pressed:border-espresso"
               >
                 <ProductImage product={product} view={v} decorative className="size-16 md:size-20" />
               </button>

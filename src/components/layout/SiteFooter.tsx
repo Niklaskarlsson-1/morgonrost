@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { Logo } from './SiteHeader';
 
 const COLUMNS = [
   {
@@ -35,17 +34,15 @@ export function SiteFooter() {
     <footer className="no-print mt-24 bg-espresso text-cream">
       <div className="container-page grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div>
-          <p className="flex items-center gap-2 font-display text-2xl font-semibold">
-            <Logo /> Morgonrost
-          </p>
+          <p className="font-display text-3xl font-extrabold uppercase [font-stretch:75%]">Morgonrost</p>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-cream/75">
-            Ett litet kafferosteri som köper direkt från gårdar och rostar varje vecka. Tillgängligt för alla, med
-            fri frakt över 499 kr.
+            Rosteri i Gamlestaden, Göteborg. En Giesen på 15 kilo, två personer och en hylla med säckar från
+            gårdar vi har besökt.
           </p>
         </div>
         {COLUMNS.map((col) => (
           <nav key={col.title} aria-label={col.title}>
-            <h2 className="font-sans text-sm font-semibold tracking-wide text-cream">{col.title}</h2>
+            <h2 className="font-mono text-xs font-medium tracking-wide text-cream/60 uppercase [font-stretch:100%]">{col.title}</h2>
             <ul className="mt-4 space-y-2.5">
               {col.links.map((l) => (
                 <li key={l.href}>

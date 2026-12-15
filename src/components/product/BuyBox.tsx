@@ -63,10 +63,10 @@ export function BuyBox({ product, stock }: { product: Product; stock: Record<str
       <StockStatus left={left} />
 
       <div className="flex gap-3">
-        <div className="flex items-center rounded-full border border-line bg-white">
+        <div className="flex items-center rounded-[2px] border border-line bg-white">
           <button
             type="button"
-            className="grid size-11 place-items-center rounded-full text-lg hover:bg-sand disabled:opacity-40"
+            className="grid size-11 place-items-center rounded-[2px] text-lg hover:bg-sand disabled:opacity-40"
             onClick={() => setQty((q) => Math.max(1, q - 1))}
             disabled={qty <= 1 || soldOut}
             aria-label="Minska antal"
@@ -89,7 +89,7 @@ export function BuyBox({ product, stock }: { product: Product; stock: Record<str
           />
           <button
             type="button"
-            className="grid size-11 place-items-center rounded-full text-lg hover:bg-sand disabled:opacity-40"
+            className="grid size-11 place-items-center rounded-[2px] text-lg hover:bg-sand disabled:opacity-40"
             onClick={() => setQty((q) => Math.min(maxQty, q + 1))}
             disabled={qty >= maxQty || soldOut}
             aria-label="Öka antal"
@@ -131,7 +131,7 @@ function OptionGroup({
           return (
             <label
               key={o.id}
-              className="relative cursor-pointer rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-medium transition hover:border-espresso has-[:checked]:border-espresso has-[:checked]:bg-espresso has-[:checked]:text-cream has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+              className="relative cursor-pointer rounded-[2px] border border-line bg-white px-4 py-2.5 text-sm font-medium transition hover:border-espresso has-[:checked]:border-espresso has-[:checked]:bg-espresso has-[:checked]:text-cream has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
             >
               <input
                 type="radio"

@@ -99,5 +99,5 @@ async function AccountContent() {
 
 function StatusBadge({ status }: { status: keyof typeof STATUS_LABELS }) {
   const colors = { PAID: 'bg-sand text-espresso', SHIPPED: 'bg-[#e6f0e4] text-leaf', CANCELLED: 'bg-[#fdf1ef] text-alert' };
-  return <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${colors[status]}`}>{STATUS_LABELS[status]}</span>;
+  return <span className={`rounded-[2px] px-2.5 py-1 text-xs font-semibold ${colors[status]}`}>{STATUS_LABELS[status]}</span>;
 }

@@ -9,7 +9,7 @@ export function CartButton() {
   return (
     <Link
       href="/varukorg"
-      className="inline-flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium hover:bg-sand"
+      className="inline-flex items-center gap-3 rounded-[2px] px-3 py-2 text-sm font-medium hover:bg-sand"
       aria-label={count ? `Varukorg, ${count} ${count === 1 ? 'vara' : 'varor'}` : 'Varukorg, tom'}
     >
       <span className="relative">

@@ -87,7 +87,7 @@ export function CheckoutForm({ defaults }: { defaults: { email?: string; name?: 
 
       <div className="space-y-10">
         {state.message && (
-          <div ref={summaryRef} tabIndex={-1} role="alert" className="rounded-2xl border-2 border-alert bg-[#fdf1ef] p-5">
+          <div ref={summaryRef} tabIndex={-1} role="alert" className="rounded-[2px] border-2 border-alert bg-[#fdf1ef] p-5">
             <p className="font-semibold text-alert">{state.message}</p>
             {errorList.length > 0 && (
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
@@ -155,7 +155,7 @@ export function CheckoutForm({ defaults }: { defaults: { email?: string; name?: 
                 {errors.payment}
               </p>
             )}
-            <p id="payment-note" className="mt-3 rounded-xl bg-sand px-4 py-3 text-sm text-muted">
+            <p id="payment-note" className="mt-3 rounded-[2px] bg-sand px-4 py-3 text-sm text-muted">
               Det här är en demobutik. Ingen betalning görs och inga kortuppgifter efterfrågas.
             </p>
           </fieldset>
@@ -171,7 +171,7 @@ export function CheckoutForm({ defaults }: { defaults: { email?: string; name?: 
             {totals.lines.map((l) => (
               <li key={l.key} className="flex gap-3">
                 <span className="relative shrink-0">
-                  <ProductImage product={l.product} decorative className="size-14 rounded-lg" />
+                  <ProductImage product={l.product} decorative className="size-14 rounded-[2px]" />
                   <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-espresso text-[11px] font-bold text-cream">
                     {l.qty}
                   </span>
@@ -321,7 +321,7 @@ function RadioCard({
   ...input
 }: { title: string; description: string; aside?: ReactNode } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <label className="flex cursor-pointer items-center gap-4 rounded-2xl border border-line bg-white px-5 py-4 transition hover:border-espresso has-[:checked]:border-espresso has-[:checked]:ring-1 has-[:checked]:ring-espresso">
+    <label className="flex cursor-pointer items-center gap-4 rounded-[2px] border border-line bg-white px-5 py-4 transition hover:border-espresso has-[:checked]:border-espresso has-[:checked]:ring-1 has-[:checked]:ring-espresso">
       <input type="radio" className="size-4 accent-espresso" {...input} />
       <span className="flex-1">
         <span className="block font-semibold">{title}</span>

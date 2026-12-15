@@ -9,18 +9,18 @@ export function ProductCard({ product, priority = false }: { product: Product; p
   const meta = [product.origin, product.roast && roastLabel(product.roast)].filter(Boolean).join(' · ');
   return (
     <article className="group relative flex flex-col" data-priority={priority || undefined}>
-      <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-sand">
+      <div className="relative overflow-hidden border border-line bg-sand transition group-hover:border-espresso">
         <ProductImage
           product={product}
           decorative
-          className="aspect-square w-full transition duration-500 group-hover:scale-[1.04]"
+          className="aspect-square w-full"
         />
         {product.badges && (
           <ul className="absolute top-3 left-3 flex flex-wrap gap-1.5" aria-label="Märkning">
             {product.badges.map((b) => (
               <li
                 key={b}
-                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                className={`px-2 py-0.5 font-mono text-[11px] font-medium uppercase ${
                   b === 'rea' ? 'bg-alert text-white' : b === 'nyhet' ? 'bg-leaf text-white' : 'bg-paper text-espresso'
                 }`}
               >
@@ -31,8 +31,8 @@ export function ProductCard({ product, priority = false }: { product: Product; p
         )}
       </div>
       <div className="mt-3 flex flex-1 flex-col gap-1">
-        {meta && <p className="text-xs font-medium tracking-wide text-muted uppercase">{meta}</p>}
-        <h3 className="font-sans text-base font-semibold leading-snug">
+        {meta && <p className="font-mono text-xs text-muted">{meta}</p>}
+        <h3 className="text-lg leading-tight">
           {/* Hela kortet blir klickbart genom länkens ::after. */}
           <Link href={`/produkt/${product.slug}`} className="after:absolute after:inset-0 after:rounded-[var(--radius-card)] focus-visible:outline-none group-has-[:focus-visible]:underline">
             {product.name}

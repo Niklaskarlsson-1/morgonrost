@@ -112,7 +112,7 @@ function Bag({ product, back = false }: { product: Product; back?: boolean }) {
       {/* Etikett */}
       <rect x="138" y="142" width="124" height={back ? 168 : 158} rx="10" fill={label} />
       {back ? (
-        <g fill={ink} fontFamily="var(--font-inter), system-ui, sans-serif">
+        <g fill={ink} fontFamily="var(--font-plex-mono), system-ui, sans-serif">
           <text x="150" y="166" fontSize="9" fontWeight="700" letterSpacing="1.5">
             SMAKNOTER
           </text>
@@ -141,7 +141,7 @@ function Bag({ product, back = false }: { product: Product; back?: boolean }) {
         </g>
       ) : (
         <g fill={ink} textAnchor="middle">
-          <text x="200" y="166" fontSize="9" fontWeight="700" letterSpacing="3" fontFamily="var(--font-inter), system-ui, sans-serif">
+          <text x="200" y="166" fontSize="9" fontWeight="700" letterSpacing="3" fontFamily="var(--font-plex-mono), system-ui, sans-serif">
             MORGONROST
           </text>
           <line x1="176" y1="174" x2="224" y2="174" stroke={ink} strokeOpacity="0.35" />
@@ -152,12 +152,12 @@ function Bag({ product, back = false }: { product: Product; back?: boolean }) {
               y={200 + i * 21 + (3 - nameLines.length) * 8}
               fontSize="18"
               fontWeight="600"
-              fontFamily="var(--font-fraunces), Georgia, serif"
+              fontFamily="var(--font-archivo), system-ui, sans-serif"
             >
               {line}
             </text>
           ))}
-          <text x="200" y="268" fontSize="10" opacity="0.8" fontFamily="var(--font-inter), system-ui, sans-serif">
+          <text x="200" y="268" fontSize="10" opacity="0.8" fontFamily="var(--font-plex-mono), system-ui, sans-serif">
             {product.origin ?? ''}
           </text>
           {level > 0 && (
@@ -306,13 +306,13 @@ function Illustration({ product }: { product: Product }) {
           <g transform="rotate(-6 200 220)">
             <rect x="70" y="130" width="260" height="170" rx="16" fill={bag} />
             <circle cx="290" cy="170" r="26" fill="#fff" opacity="0.15" />
-            <text x="96" y="176" fill="#fff" fontSize="12" fontWeight="700" letterSpacing="3" fontFamily="var(--font-inter), system-ui">
+            <text x="96" y="176" fill="#fff" fontSize="12" fontWeight="700" letterSpacing="3" fontFamily="var(--font-plex-mono), system-ui">
               MORGONROST
             </text>
-            <text x="96" y="236" fill="#fff" fontSize="30" fontFamily="var(--font-fraunces), Georgia, serif">
+            <text x="96" y="236" fill="#fff" fontSize="30" fontFamily="var(--font-archivo), system-ui, sans-serif">
               Presentkort
             </text>
-            <text x="96" y="272" fill="#fff" fontSize="12" opacity="0.85" fontFamily="var(--font-inter), system-ui">
+            <text x="96" y="272" fill="#fff" fontSize="12" opacity="0.85" fontFamily="var(--font-plex-mono), system-ui">
               Gott kaffe, i ett år framåt
             </text>
           </g>

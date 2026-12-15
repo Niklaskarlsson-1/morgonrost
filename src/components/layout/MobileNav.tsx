@@ -15,7 +15,7 @@ export function MobileNav() {
     <>
       <button
         type="button"
-        className="rounded-full p-2 hover:bg-sand lg:hidden"
+        className="rounded-[2px] p-2 hover:bg-sand lg:hidden"
         aria-label="Öppna menyn"
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
@@ -34,7 +34,7 @@ export function MobileNav() {
       >
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <span className="font-display text-xl font-semibold">Morgonrost</span>
-          <button type="button" onClick={close} className="rounded-full p-2 hover:bg-sand" aria-label="Stäng menyn">
+          <button type="button" onClick={close} className="rounded-[2px] p-2 hover:bg-sand" aria-label="Stäng menyn">
             <CloseIcon />
           </button>
         </div>
@@ -44,13 +44,13 @@ export function MobileNav() {
             <ul className="space-y-1">
               {NAV_LINKS.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} onClick={close} className="block rounded-xl px-3 py-3 text-lg font-medium hover:bg-sand">
+                  <Link href={l.href} onClick={close} className="block rounded-[2px] px-3 py-3 text-lg font-medium hover:bg-sand">
                     {l.label}
                   </Link>
                 </li>
               ))}
               <li>
-                <Link href="/mina-sidor" onClick={close} className="block rounded-xl px-3 py-3 text-lg font-medium hover:bg-sand">
+                <Link href="/mina-sidor" onClick={close} className="block rounded-[2px] px-3 py-3 text-lg font-medium hover:bg-sand">
                   Mina sidor
                 </Link>
               </li>

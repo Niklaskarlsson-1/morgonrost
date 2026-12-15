@@ -32,7 +32,7 @@ export function OrderDetails({ order }: { order: Order & { items: OrderItem[] } 
             const product = getProduct(item.slug);
             return (
               <li key={item.id} className="flex items-center gap-4 py-4">
-                {product && <ProductImage product={product} decorative className="size-16 shrink-0 rounded-lg" />}
+                {product && <ProductImage product={product} decorative className="size-16 shrink-0 rounded-[2px]" />}
                 <div className="min-w-0 flex-1">
                   {product ? (
                     <Link href={`/produkt/${item.slug}`} className="font-medium hover:underline">

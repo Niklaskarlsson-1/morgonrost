@@ -75,7 +75,7 @@ export function SortSelect({ value, options }: { value: string; options: { id: s
         form="filters"
         defaultValue={value}
         key={value}
-        className="rounded-full border border-line bg-white py-2 pr-8 pl-3 text-sm font-medium focus:border-espresso focus:outline-none"
+        className="rounded-[2px] border border-line bg-white py-2 pr-8 pl-3 text-sm font-medium focus:border-espresso focus:outline-none"
         onChange={(e) => e.currentTarget.form?.requestSubmit()}
       >
         {options.map((o) => (

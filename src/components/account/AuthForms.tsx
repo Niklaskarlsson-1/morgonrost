@@ -68,7 +68,7 @@ function useFocusOnMessage(state: AuthState) {
 function FormMessage({ state, ref }: { state: AuthState; ref: React.Ref<HTMLDivElement> }) {
   if (!state.message) return null;
   return (
-    <div ref={ref} tabIndex={-1} role="alert" className="rounded-xl border-2 border-alert bg-[#fdf1ef] px-4 py-3 text-sm font-semibold text-alert">
+    <div ref={ref} tabIndex={-1} role="alert" className="rounded-[2px] border-2 border-alert bg-[#fdf1ef] px-4 py-3 text-sm font-semibold text-alert">
       {state.message}
     </div>
   );
@@ -123,7 +123,7 @@ function PasswordField({ error, hint, autoComplete }: { error?: string; hint?: s
         />
         <button
           type="button"
-          className="absolute inset-y-0 right-2 my-auto h-8 rounded-lg px-3 text-sm font-medium hover:bg-sand"
+          className="absolute inset-y-0 right-2 my-auto h-8 rounded-[2px] px-3 text-sm font-medium hover:bg-sand"
           onClick={() => setVisible((v) => !v)}
           aria-pressed={visible}
         >
