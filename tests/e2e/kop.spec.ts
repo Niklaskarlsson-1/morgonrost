@@ -22,6 +22,26 @@ test('hela köpet: produkt → varukorg → kassa → bekräftelse', async ({ pa
   await expect(page.getByRole('link', { name: /^Varukorg/ })).not.toContainText(/\d/);
 });
 
+/** Långsamt nät: knappen syns långt innan sidans JavaScript har laddat. */
+test('ett klick innan sidan är klar går inte förlorat', async ({ page }) => {
+  let release = () => {};
+  const loaded = new Promise<void>((resolve) => (release = resolve));
+  await page.route(/\.js(\?|$)/, async (route) => {
+    await loaded;
+    await route.continue();
+  });
+  await page.goto('/produkt/huila-el-mirador', { waitUntil: 'commit' });
+  await page.getByRole('group', { name: /Malning/ }).locator('label').nth(1).click();
+  await page.getByRole('button', { name: 'Lägg i varukorgen' }).click();
+  const chosen = await page.getByRole('group', { name: /Malning/ }).locator('label').nth(1).innerText();
+  release();
+
+  const drawer = page.getByRole('dialog', { name: /Tillagd i varukorgen/ });
+  await expect(drawer).toBeVisible();
+  await expect(drawer).toContainText(chosen);
+  expect(new URL(page.url()).search).toBe('');
+});
+
 test('kassan visar en felsammanfattning som får fokus', async ({ page }) => {
   await addHuilaToCart(page);
   await page.goto('/kassa');

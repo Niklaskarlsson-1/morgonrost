@@ -23,6 +23,8 @@ const hashToken = (token: string) => createHash('sha256').update(token).digest('
 export async function startSession(userId: string) {
   const token = randomBytes(32).toString('base64url');
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 86_400_000);
+  // Passa på att städa bort inloggningar som gått ut.
+  await prisma.session.deleteMany({ where: { expiresAt: { lt: new Date() } } });
   await prisma.session.create({ data: { id: hashToken(token), userId, expiresAt } });
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,

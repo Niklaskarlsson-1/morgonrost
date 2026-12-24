@@ -21,7 +21,7 @@ export function SiteHeader() {
           <ul className="flex items-center gap-1">
             {NAV_LINKS.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="px-3 py-2 text-sm font-medium underline-offset-4 hover:underline">
+                <Link href={l.href} className="px-2 py-2 text-sm font-medium underline-offset-4 hover:underline xl:px-3">
                   {l.label}
                 </Link>
               </li>
@@ -50,13 +50,14 @@ function AccountLinkView({ signedIn, name }: { signedIn: boolean; name?: string 
     <Link
       href={signedIn ? '/mina-sidor' : '/logga-in'}
       className="inline-flex items-center gap-2 whitespace-nowrap rounded-[2px] px-3 py-2 text-sm font-medium hover:bg-sand"
-      aria-label={signedIn ? 'Mina sidor' : 'Logga in'}
+      aria-label={signedIn ? `Mina sidor${name ? `, ${name}` : ''}` : 'Logga in'}
     >
       <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
         <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.8" fill="none" />
         <path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
       </svg>
-      <span className="hidden sm:inline">{signedIn ? (name ?? 'Mina sidor') : 'Logga in'}</span>
+      {/* Mellan 1024 och 1280 px behöver sökfältet platsen; länken har aria-label. */}
+      <span className="hidden sm:inline lg:hidden xl:inline">{signedIn ? (name ?? 'Mina sidor') : 'Logga in'}</span>
     </Link>
   );
 }

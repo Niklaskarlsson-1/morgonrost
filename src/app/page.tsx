@@ -84,11 +84,11 @@ export default function Home() {
       </section>
 
       <section className="container-page py-14" aria-labelledby="featured-title">
-        <div className="grid border-2 border-espresso md:grid-cols-2">
+        <div className="grid grid-cols-1 border-2 border-espresso md:grid-cols-2">
           <ProductImage product={featured} view="beans" decorative className="aspect-[4/3] h-full w-full md:aspect-auto" />
           <div className="flex flex-col justify-center bg-paper p-8 sm:p-12 md:border-l-2 md:border-espresso">
             <p className="eyebrow">Månadens kaffe</p>
-            <h2 id="featured-title" className="mt-3 text-5xl uppercase">
+            <h2 id="featured-title" className="mt-3 text-4xl break-words uppercase sm:text-5xl">
               {featured.name}
             </h2>
             <p className="mt-4 text-roast">

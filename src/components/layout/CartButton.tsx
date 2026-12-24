@@ -23,7 +23,7 @@ export function CartButton() {
         </span>
       )}
       </span>
-      <span className="hidden sm:inline">Varukorg</span>
+      <span className="hidden sm:inline lg:hidden xl:inline">Varukorg</span>
     </Link>
   );
 }

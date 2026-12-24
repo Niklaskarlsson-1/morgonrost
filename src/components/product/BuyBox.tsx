@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { createContext, use, useEffect, useId, useState, type ReactNode } from 'react';
 import { MAX_QTY } from '@/lib/cart';
 import { stockSku, type Option, type Product } from '@/lib/catalog';
 import { useAddToCart } from '../cart/CartDrawer';
@@ -8,18 +8,32 @@ import { Price } from './Price';
 
 const LOW_STOCK = 5;
 
+type Stock = Record<string, number>;
+
+const StockContext = createContext<(stock: Stock) => void>(() => {});
+
+/** Lämnar över lagersaldot till köprutan när servern har hämtat det. */
+export function StockLoaded({ stock }: { stock: Stock }) {
+  const onStock = use(StockContext);
+  useEffect(() => onStock(stock), [onStock, stock]);
+  return null;
+}
+
 /**
  * Val av storlek, malning och antal, och knappen för att lägga i varukorgen.
- * stock är null medan lagersaldot hämtas; då går det ändå att handla.
+ * Lagersaldot kommer efteråt genom children. Tills dess går det ändå att handla, och
+ * rutan byts aldrig ut, så att varken klick eller val går förlorade när saldot kommer.
  */
-export function BuyBox({ product, stock }: { product: Product; stock: Record<string, number> | null }) {
+export function BuyBox({ product, children }: { product: Product; children: ReactNode }) {
+  const [stock, setStock] = useState<Stock | null>(null);
   const addToCart = useAddToCart();
   const qtyId = useId();
 
   const available = (size?: Option) => (stock ? (stock[stockSku(product.slug, size?.id)] ?? 0) : null);
   const firstInStock = product.sizes?.find((s) => (available(s) ?? 1) > 0) ?? product.sizes?.[0];
 
-  const [size, setSize] = useState(firstInStock);
+  const [chosenSize, setSize] = useState<Option>();
+  const size = chosenSize ?? firstInStock;
   const [grind, setGrind] = useState(product.grinds?.[0]);
   const [qty, setQty] = useState(1);
 
@@ -29,14 +43,33 @@ export function BuyBox({ product, stock }: { product: Product; stock: Record<str
   const price = size?.price ?? product.price;
   const compareAt = size ? size.compareAt : product.compareAt;
 
+  function buy() {
+    if (soldOut) return;
+    addToCart({ slug: product.slug, size: size?.id, grind: grind?.id, qty: Math.min(qty, maxQty) });
+    setQty(1);
+  }
+
+  /**
+   * Den som klickar innan sidans JavaScript har laddat: React sparar klicket och kör det
+   * här när sidan är klar. Då finns valen bara i formuläret, inte i komponentens state.
+   */
+  function buyEarly(form: FormData) {
+    const early = product.sizes?.find((s) => s.id === form.get('size')) ?? size;
+    const chosenGrind = product.grinds?.find((g) => g.id === form.get('grind')) ?? grind;
+    setSize(early);
+    setGrind(chosenGrind);
+    if (available(early) === 0) return;
+    addToCart({ slug: product.slug, size: early?.id, grind: chosenGrind?.id, qty: 1 });
+  }
+
   return (
     <form
       className="space-y-6"
+      action={buyEarly}
       onSubmit={(e) => {
+        // Hindrar att action körs, så att React inte nollställer valen efter köpet.
         e.preventDefault();
-        if (soldOut) return;
-        addToCart({ slug: product.slug, size: size?.id, grind: grind?.id, qty: Math.min(qty, maxQty) });
-        setQty(1);
+        buy();
       }}
     >
       <div>
@@ -61,6 +94,7 @@ export function BuyBox({ product, stock }: { product: Product; stock: Record<str
       {product.grinds && <OptionGroup legend="Malning" name="grind" options={product.grinds} value={grind?.id} onChange={setGrind} />}
 
       <StockStatus left={left} />
+      <StockContext value={setStock}>{children}</StockContext>
 
       <div className="flex gap-3">
         <div className="flex items-center rounded-[2px] border border-line bg-white">

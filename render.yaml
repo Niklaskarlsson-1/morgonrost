@@ -1,4 +1,5 @@
-# Render Blueprint: en webbtjänst och en PostgreSQL-databas.
+# Render Blueprint: en webbtjänst. Databasen ligger hos Neon, eftersom Renders
+# gratisdatabaser stängs av efter 30 dagar.
 # Skapa med "New → Blueprint" i Render och peka på repot.
 services:
   - type: web
@@ -12,11 +13,5 @@ services:
       - key: NODE_VERSION
         value: 22
       - key: DATABASE_URL
-        fromDatabase:
-          name: morgonrost-db
-          property: connectionString
-
-databases:
-  - name: morgonrost-db
-    plan: free
-    databaseName: morgonrost
+        # Neons direkta adress (utan "-pooler"). Fylls i på Render och ligger aldrig i koden.
+        sync: false

@@ -39,7 +39,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           </Link>
         </h3>
         <p className="line-clamp-2 text-sm text-muted">{product.short}</p>
-        <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
           <Price price={fromPrice(product)} compareAt={fromCompareAt(product)} from={Boolean(product.sizes)} />
           {rating !== null && (
             <span className="flex items-center gap-1 text-xs text-muted">

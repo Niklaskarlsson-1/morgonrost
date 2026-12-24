@@ -1,10 +1,12 @@
 'use server';
 
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { endSession, startSession } from '@/lib/auth';
 import { loginSchema, safeRedirect, signupSchema, type AuthField, type AuthState } from '@/lib/account';
 import { prisma } from '@/lib/db';
 import { DUMMY_HASH, hashPassword, verifyPassword } from '@/lib/password';
+import { clientAddress, loginLimiter } from '@/lib/rate-limit';
 import type { ZodError } from 'zod';
 
 function errorsOf(error: ZodError): AuthState['errors'] {
@@ -21,13 +23,20 @@ export async function login(_prev: AuthState, form: FormData): Promise<AuthState
   const email = String(form.get('email') ?? '');
   if (!parsed.success) return { errors: errorsOf(parsed.error), values: { email } };
 
+  const client = clientAddress(await headers());
+  if (loginLimiter.isBlocked(client, parsed.data.email)) {
+    return { message: 'För många försök. Vänta en kvart och försök igen.', values: { email } };
+  }
+
   const user = await prisma.user.findUnique({ where: { email: parsed.data.email } });
   // Jämför mot en hash även när kontot inte finns, så att svarstiden inte avslöjar vilka e-postadresser som har konto.
   const ok = await verifyPassword(parsed.data.password, user?.passwordHash ?? DUMMY_HASH);
   if (!user || !ok) {
+    loginLimiter.recordFailure(client, parsed.data.email);
     return { message: 'Fel e-post eller lösenord.', values: { email } };
   }
 
+  loginLimiter.recordSuccess(client, parsed.data.email);
   await startSession(user.id);
   redirect(safeRedirect(form.get('till')));
 }

@@ -78,9 +78,9 @@ npm run typecheck
 
 ## Driftsättning
 
-`render.yaml` sätter upp en webbtjänst och en PostgreSQL-databas på [Render](https://render.com) ("New → Blueprint"). Migrationerna och lagersaldot körs vid varje bygge. Seedningen skriver aldrig över befintlig data.
+`render.yaml` sätter upp en webbtjänst på [Render](https://render.com) ("New → Blueprint"). Databasen ligger hos [Neon](https://neon.tech), vars gratisdatabaser inte stängs av efter 30 dagar som Renders. Klistra in Neons direkta adress (utan `-pooler`) som `DATABASE_URL`. Migrationerna och lagersaldot körs vid varje bygge. Seedningen skriver aldrig över befintlig data.
 
-Fungerar även med andra värdar och databaser (t.ex. Vercel och Neon). Sätt `DATABASE_URL` och kör `npx prisma migrate deploy && npm run db:seed` en gång.
+Fungerar även med andra värdar och databaser (t.ex. Vercel). Sätt `DATABASE_URL` och kör `npx prisma migrate deploy && npm run db:seed` en gång.
 
 ## Projektstruktur
 

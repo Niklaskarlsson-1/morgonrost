@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
-import { BuyBox } from '@/components/product/BuyBox';
+import { BuyBox, StockLoaded } from '@/components/product/BuyBox';
 import { Gallery } from '@/components/product/Gallery';
 import { ProductGrid } from '@/components/product/ProductCard';
 import { Stars } from '@/components/product/Stars';
@@ -144,9 +144,11 @@ function ProductContent({ slug }: { slug: string }) {
 
           <div className="mt-8 border-t border-line pt-8">
             {/* Lagret är det enda som hämtas per besök. Utan saldo går det ändå att handla. */}
-            <Suspense fallback={<BuyBox product={product} stock={null} />}>
-              <BuyBoxWithStock product={product} />
-            </Suspense>
+            <BuyBox product={product}>
+              <Suspense fallback={null}>
+                <CurrentStock product={product} />
+              </Suspense>
+            </BuyBox>
           </div>
 
           <ul className="mt-8 space-y-2 text-sm text-muted">
@@ -212,10 +214,9 @@ function ProductContent({ slug }: { slug: string }) {
   );
 }
 
-async function BuyBoxWithStock({ product }: { product: Product }) {
+async function CurrentStock({ product }: { product: Product }) {
   const skus = product.sizes ? product.sizes.map((s) => stockSku(product.slug, s.id)) : [stockSku(product.slug)];
-  const stock = await getStock(skus);
-  return <BuyBox product={product} stock={stock} />;
+  return <StockLoaded stock={await getStock(skus)} />;
 }
 
 function Details({ title, open, children }: { title: string; open?: boolean; children: React.ReactNode }) {
