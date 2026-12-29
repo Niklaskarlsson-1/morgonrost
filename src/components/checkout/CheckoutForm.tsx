@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useActionState, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { placeOrder, type CheckoutState } from '@/app/kassa/actions';
 import { findDiscount, priceCart, SHIPPING_METHODS, shippingPrice, type ShippingId } from '@/lib/cart';
 import { checkoutSchema, fieldErrors, PAYMENT_METHODS, readCheckoutForm, type CheckoutField, type FieldErrors } from '@/lib/checkout';
@@ -51,8 +51,8 @@ export function CheckoutForm({ defaults }: { defaults: { email?: string; name?: 
   if (!ready) return <CheckoutSkeleton />;
   if (totals.lines.length === 0) {
     return (
-      <div className="card px-6 py-16 text-center">
-        <p className="font-display text-2xl font-semibold">Varukorgen är tom</p>
+      <div>
+        <p className="text-xl font-semibold">Varukorgen är tom</p>
         <p className="mt-2 text-muted">Lägg något i varukorgen innan du går till kassan.</p>
         <Link href="/produkter" className="btn-primary mt-6">
           Till produkterna
@@ -87,7 +87,7 @@ export function CheckoutForm({ defaults }: { defaults: { email?: string; name?: 
 
       <div className="space-y-10">
         {state.message && (
-          <div ref={summaryRef} tabIndex={-1} role="alert" className="rounded-[2px] border-2 border-alert bg-[#fdf1ef] p-5">
+          <div ref={summaryRef} tabIndex={-1} role="alert" className="rounded-md border-2 border-alert bg-[#fdf1ef] p-5">
             <p className="font-semibold text-alert">{state.message}</p>
             {errorList.length > 0 && (
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
@@ -103,14 +103,14 @@ export function CheckoutForm({ defaults }: { defaults: { email?: string; name?: 
           </div>
         )}
 
-        <Section number={1} title="Kontaktuppgifter">
+        <Section title="Kontaktuppgifter">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field name="email" label="E-post" type="email" autoComplete="email" defaultValue={v.email ?? defaults.email} error={errors.email} hint="Orderbekräftelsen skickas hit." />
-            <Field name="phone" label="Mobilnummer" type="tel" autoComplete="tel" defaultValue={v.phone} error={errors.phone} hint="För avisering om leveransen." />
+            <Field name="email" label="E-post" type="email" autoComplete="email" defaultValue={v.email ?? defaults.email} error={errors.email} hint="Demobutiken skickar inga mejl." />
+            <Field name="phone" label="Mobilnummer" type="tel" autoComplete="tel" defaultValue={v.phone} error={errors.phone} hint="Används bara för leveransen." />
           </div>
         </Section>
 
-        <Section number={2} title="Leveransadress">
+        <Section title="Leveransadress">
           <div className="grid gap-4 sm:grid-cols-6">
             <Field className="sm:col-span-6" name="name" label="För- och efternamn" autoComplete="name" defaultValue={v.name ?? defaults.name} error={errors.name} />
             <Field className="sm:col-span-6" name="street" label="Gatuadress" autoComplete="street-address" defaultValue={v.street} error={errors.street} />
@@ -119,7 +119,7 @@ export function CheckoutForm({ defaults }: { defaults: { email?: string; name?: 
           </div>
         </Section>
 
-        <Section number={3} title="Leveranssätt">
+        <Section title="Leveranssätt">
           <fieldset id="shipping" aria-describedby={errors.shipping ? 'shipping-error' : undefined}>
             <legend className="sr-only">Välj leveranssätt</legend>
             <div className="space-y-3">
@@ -142,7 +142,7 @@ export function CheckoutForm({ defaults }: { defaults: { email?: string; name?: 
           </fieldset>
         </Section>
 
-        <Section number={4} title="Betalning">
+        <Section title="Betalning">
           <fieldset id="payment" aria-describedby={errors.payment ? 'payment-error' : 'payment-note'}>
             <legend className="sr-only">Välj betalsätt</legend>
             <div className="space-y-3">
@@ -155,24 +155,24 @@ export function CheckoutForm({ defaults }: { defaults: { email?: string; name?: 
                 {errors.payment}
               </p>
             )}
-            <p id="payment-note" className="mt-3 rounded-[2px] bg-sand px-4 py-3 text-sm text-muted">
+            <p id="payment-note" className="mt-3 rounded-md bg-mist px-4 py-3 text-sm text-muted">
               Det här är en demobutik. Ingen betalning görs och inga kortuppgifter efterfrågas.
             </p>
           </fieldset>
         </Section>
       </div>
 
-      <aside className="h-fit lg:sticky lg:top-32" aria-labelledby="order-summary-title">
+      <aside className="h-fit lg:sticky lg:top-24" aria-labelledby="order-summary-title">
         <div className="card space-y-5 p-6">
-          <h2 id="order-summary-title" className="text-xl font-semibold">
+          <h2 id="order-summary-title" className="text-xl">
             Din order
           </h2>
           <ul className="space-y-4">
             {totals.lines.map((l) => (
               <li key={l.key} className="flex gap-3">
                 <span className="relative shrink-0">
-                  <ProductImage product={l.product} decorative className="size-14 rounded-[2px]" />
-                  <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-espresso text-[11px] font-bold text-cream">
+                  <ProductImage product={l.product} decorative className="size-14 rounded-md" />
+                  <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-ink text-[11px] font-bold text-white">
                     {l.qty}
                   </span>
                 </span>
@@ -235,7 +235,7 @@ export function CheckoutForm({ defaults }: { defaults: { email?: string; name?: 
                 id="terms"
                 type="checkbox"
                 name="terms"
-                className="mt-0.5 size-4 accent-espresso"
+                className="mt-0.5 size-4 accent-ink"
                 aria-invalid={Boolean(errors.terms)}
                 aria-describedby={errors.terms ? 'terms-error' : undefined}
                 onChange={() => setErrors((e) => ({ ...e, terms: undefined }))}
@@ -252,7 +252,7 @@ export function CheckoutForm({ defaults }: { defaults: { email?: string; name?: 
             )}
           </div>
 
-          <button type="submit" className="btn-accent w-full py-4 text-base" disabled={pending}>
+          <button type="submit" className="btn-primary w-full py-4 text-base" disabled={pending}>
             {pending ? 'Lägger ordern…' : `Slutför köp · ${formatPrice(totals.total)}`}
           </button>
         </div>
@@ -265,13 +265,11 @@ function valuesOf(form: FormData): Record<string, string> {
   return Object.fromEntries(['email', 'name', 'phone', 'street', 'postalCode', 'city', 'shipping', 'payment'].map((k) => [k, String(form.get(k) ?? '')]));
 }
 
-function Section({ number, title, children }: { number: number; title: string; children: ReactNode }) {
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId();
   return (
-    <section aria-labelledby={`section-${number}`}>
-      <h2 id={`section-${number}`} className="mb-5 flex items-center gap-3 text-2xl font-semibold">
-        <span className="grid size-8 place-items-center rounded-full bg-espresso font-sans text-sm text-cream" aria-hidden>
-          {number}
-        </span>
+    <section aria-labelledby={id}>
+      <h2 id={id} className="mb-4 text-2xl">
         {title}
       </h2>
       {children}
@@ -321,8 +319,8 @@ function RadioCard({
   ...input
 }: { title: string; description: string; aside?: ReactNode } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <label className="flex cursor-pointer items-center gap-4 rounded-[2px] border border-line bg-white px-5 py-4 transition hover:border-espresso has-[:checked]:border-espresso has-[:checked]:ring-1 has-[:checked]:ring-espresso">
-      <input type="radio" className="size-4 accent-espresso" {...input} />
+    <label className="flex cursor-pointer items-center gap-4 rounded-md border border-line bg-white px-5 py-4 transition hover:border-ink has-[:checked]:border-ink has-[:checked]:ring-1 has-[:checked]:ring-ink">
+      <input type="radio" className="size-4 accent-ink" {...input} />
       <span className="flex-1">
         <span className="block font-semibold">{title}</span>
         <span className="block text-sm text-muted">{description}</span>

@@ -2,7 +2,7 @@ import { PrismaClient } from '@prisma/client';
 import { afterAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import type { CartItem } from '@/lib/cart';
 import type { CheckoutInput } from '@/lib/checkout';
-import { createOrder, EmptyCartError, OutOfStockError } from '@/lib/orders';
+import { createOrder, EmptyCartError, OutOfStockError, refillStock } from '@/lib/orders';
 
 const db = new PrismaClient({ datasourceUrl: inject('databaseUrl') });
 afterAll(() => db.$disconnect());
@@ -47,7 +47,7 @@ describe('createOrder', () => {
     expect(saved.discount).toBe(Math.round(saved.subtotal / 10));
     expect(saved.total).toBe(saved.subtotal - saved.discount + saved.shipping);
     expect(saved.items).toHaveLength(1);
-    expect(saved.items[0]).toMatchObject({ sku: SKU, quantity: 2, vatRate: 12 });
+    expect(saved.items[0]).toMatchObject({ sku: SKU, quantity: 2, vatRate: 6 });
     expect(order.publicToken.length).toBeGreaterThanOrEqual(24);
   });
 
@@ -66,6 +66,24 @@ describe('createOrder', () => {
     expect(rejected.reason).toBeInstanceOf(OutOfStockError);
     expect(await stock()).toBe(1);
     expect(await db.order.count()).toBe(1);
+  });
+
+  it('låser sig inte när flera köper samma varor i olika ordning', async () => {
+    const other: CartItem = { slug: 'huila-el-mirador', size: '250g', grind: 'hela', qty: 1 };
+    await db.stock.create({ data: { sku: 'huila-el-mirador:250g', quantity: 40 } });
+    await db.stock.update({ where: { sku: SKU }, data: { quantity: 40 } });
+    await Promise.all(
+      Array.from({ length: 12 }, (_, i) => createOrder(db, input(i % 2 ? [item(1), other] : [other, item(1)]), null))
+    );
+    expect(await stock()).toBe(28);
+  });
+
+  it('fyller på en artikel först när ingen har köpt den på ett dygn', async () => {
+    await db.stock.update({ where: { sku: SKU }, data: { quantity: 1 } });
+    await refillStock(db, [SKU]);
+    expect(await stock()).toBe(1);
+    await refillStock(db, [SKU], Date.now() + 25 * 60 * 60_000);
+    expect(await stock()).toBe(3);
   });
 
   it('nekar en tom varukorg', async () => {

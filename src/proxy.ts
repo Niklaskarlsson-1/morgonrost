@@ -7,7 +7,8 @@ import { getProduct } from './lib/catalog';
  * sökmotorer får en riktig 404 för produkter som inte finns.
  */
 export function proxy(request: NextRequest) {
-  const slug = decodeURIComponent(request.nextUrl.pathname.split('/')[2] ?? '');
+  // Slugarna är bara a–z, siffror och bindestreck, så adressen behöver aldrig avkodas.
+  const slug = request.nextUrl.pathname.split('/')[2] ?? '';
   if (!getProduct(slug)) {
     return NextResponse.rewrite(new URL('/produkten-finns-inte', request.url));
   }

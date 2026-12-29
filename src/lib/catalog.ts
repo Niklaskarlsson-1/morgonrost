@@ -8,7 +8,7 @@
 
 export type CategoryId = 'kaffe' | 'espresso' | 'utrustning' | 'tillbehor';
 export type Roast = 'ljus' | 'mellan' | 'mork';
-export type Badge = 'nyhet' | 'bastsaljare' | 'rea';
+export type Badge = 'nyhet' | 'rea';
 
 export interface Option {
   id: string;
@@ -24,15 +24,6 @@ export interface Review {
   rating: number;
   date: string;
   text: string;
-}
-
-export interface BagStyle {
-  /** Påsens färg. */
-  bag: string;
-  /** Etikettens färg. */
-  label: string;
-  /** Färg på text och mönster. */
-  ink: string;
 }
 
 export interface Product {
@@ -53,14 +44,11 @@ export interface Product {
   sizes?: Option[];
   grinds?: Option[];
   badges?: Badge[];
-  /** Momssats: 12 % för livsmedel, 25 % för övrigt. */
-  vatRate: 12 | 25;
+  /** Momssats. Livsmedel har 6 % från 1 april 2026 till 31 december 2027, därefter 12 %. Övrigt har 25 %. */
+  vatRate: 6 | 25;
   /** Används för att sortera på "populärast". Högre är mer sålt. */
   popularity: number;
   addedAt: string;
-  style: BagStyle;
-  /** Vilken bild som ritas för utrustning och tillbehör. */
-  illustration?: 'press' | 'dripper' | 'grinder' | 'kettle' | 'mug' | 'filters' | 'scale' | 'giftcard';
   reviews: Review[];
 }
 
@@ -79,7 +67,6 @@ export const ROASTS: { id: Roast; label: string }[] = [
 
 export const BADGE_LABELS: Record<Badge, string> = {
   nyhet: 'Nyhet',
-  bastsaljare: 'Bästsäljare',
   rea: 'Rea',
 };
 
@@ -120,11 +107,9 @@ export const PRODUCTS: Product[] = [
     notes: ['Jasmin', 'Citron', 'Bergamott'],
     sizes: COFFEE_SIZES(kr(149), kr(279), kr(519)),
     grinds: FILTER_GRINDS,
-    badges: ['bastsaljare'],
-    vatRate: 12,
+    vatRate: 6,
     popularity: 98,
     addedAt: '2026-03-02',
-    style: { bag: '#f2d7a6', label: '#fffaf0', ink: '#7a3b1d' },
     reviews: [
       { author: 'Sara L.', rating: 5, date: '2026-10-12', text: 'Smakar som te och blommor. Har köpt tre gånger nu.' },
       { author: 'Jonas', rating: 5, date: '2026-09-03', text: 'Perfekt i V60. Ljust men inte surt.' },
@@ -147,11 +132,9 @@ export const PRODUCTS: Product[] = [
     notes: ['Karamell', 'Rött äpple', 'Mjölkchoklad'],
     sizes: COFFEE_SIZES(kr(139), kr(259), kr(479)),
     grinds: FILTER_GRINDS,
-    badges: ['bastsaljare'],
-    vatRate: 12,
+    vatRate: 6,
     popularity: 95,
     addedAt: '2026-01-15',
-    style: { bag: '#c96f4a', label: '#fff3e6', ink: '#5b2412' },
     reviews: [
       { author: 'Erik', rating: 5, date: '2026-11-02', text: 'Vardagskaffet hemma. Alla gillar det.' },
       { author: 'Linnea', rating: 4, date: '2026-08-17', text: 'Mjukt och gott, bra i bryggaren.' },
@@ -173,10 +156,9 @@ export const PRODUCTS: Product[] = [
     notes: ['Svarta vinbär', 'Grapefrukt', 'Rabarber'],
     sizes: COFFEE_SIZES(kr(169), kr(319), kr(599)),
     grinds: FILTER_GRINDS,
-    vatRate: 12,
+    vatRate: 6,
     popularity: 80,
     addedAt: '2026-05-20',
-    style: { bag: '#5b3a6b', label: '#f6eefb', ink: '#3a1f47' },
     reviews: [
       { author: 'Hampus', rating: 5, date: '2026-10-30', text: 'Svarta vinbär på riktigt. Galet gott.' },
       { author: 'Petra', rating: 3, date: '2026-09-14', text: 'För syrligt för mig, men välgjort.' },
@@ -204,10 +186,9 @@ export const PRODUCTS: Product[] = [
     ],
     grinds: FILTER_GRINDS,
     badges: ['rea'],
-    vatRate: 12,
+    vatRate: 6,
     popularity: 88,
     addedAt: '2025-11-10',
-    style: { bag: '#3f5c45', label: '#f1f6ee', ink: '#22352a' },
     reviews: [
       { author: 'Anders', rating: 4, date: '2026-10-05', text: 'Prisvärt och gott. Fungerar bra i bryggare på jobbet.' },
       { author: 'Klara', rating: 5, date: '2026-06-11', text: 'Mjukt och nötigt, precis som jag vill ha det.' },
@@ -230,10 +211,9 @@ export const PRODUCTS: Product[] = [
     sizes: COFFEE_SIZES(kr(155), kr(289), kr(539)),
     grinds: FILTER_GRINDS,
     badges: ['nyhet'],
-    vatRate: 12,
+    vatRate: 6,
     popularity: 64,
     addedAt: '2026-11-18',
-    style: { bag: '#e3a33d', label: '#fff8e8', ink: '#6b3f0b' },
     reviews: [{ author: 'Oskar', rating: 5, date: '2026-11-25', text: 'Persika i koppen! Ny favorit.' }],
   },
   {
@@ -253,10 +233,9 @@ export const PRODUCTS: Product[] = [
     sizes: COFFEE_SIZES(kr(165), kr(309), kr(579)),
     grinds: FILTER_GRINDS,
     badges: ['nyhet'],
-    vatRate: 12,
+    vatRate: 6,
     popularity: 52,
     addedAt: '2026-11-04',
-    style: { bag: '#b8394a', label: '#fff0f2', ink: '#5c1520' },
     reviews: [],
   },
   {
@@ -275,10 +254,9 @@ export const PRODUCTS: Product[] = [
     notes: ['Ceder', 'Tobak', 'Mörk choklad'],
     sizes: COFFEE_SIZES(kr(135), kr(249), kr(459)),
     grinds: FILTER_GRINDS,
-    vatRate: 12,
+    vatRate: 6,
     popularity: 58,
     addedAt: '2025-09-01',
-    style: { bag: '#2e2a27', label: '#efe7dc', ink: '#2e2a27' },
     reviews: [{ author: 'Magnus', rating: 4, date: '2026-04-09', text: 'Kraftigt och gott. Påminner om gammaldags mörkrost.' }],
   },
   {
@@ -286,7 +264,7 @@ export const PRODUCTS: Product[] = [
     name: 'Husets Morgonrost',
     category: 'kaffe',
     price: kr(125),
-    short: 'Vår egen blend. Choklad, nötter och en touch av bär.',
+    short: 'Vår egen blend. Choklad, nötter och lite bär.',
     description:
       'En blandning av Brasilien och Etiopien som vi rostar varje vecka. Gjord för att smaka gott varje morgon, oavsett hur du brygger.',
     origin: 'Blend',
@@ -296,14 +274,12 @@ export const PRODUCTS: Product[] = [
     notes: ['Mjölkchoklad', 'Mandel', 'Blåbär'],
     sizes: COFFEE_SIZES(kr(125), kr(235), kr(429)),
     grinds: FILTER_GRINDS,
-    badges: ['bastsaljare'],
-    vatRate: 12,
+    vatRate: 6,
     popularity: 92,
     addedAt: '2025-06-01',
-    style: { bag: '#1f3b57', label: '#fdf6ea', ink: '#1f3b57' },
     reviews: [
       { author: 'Emma', rating: 5, date: '2026-11-20', text: 'Det godaste "vanliga" kaffet jag druckit.' },
-      { author: 'David', rating: 5, date: '2026-10-01', text: 'Prenumererar på den här. Alltid bra.' },
+      { author: 'David', rating: 5, date: '2026-10-01', text: 'Köper den här varje månad. Alltid bra.' },
       { author: 'Nora', rating: 4, date: '2026-07-14', text: 'Gott och jämnt.' },
     ],
   },
@@ -322,11 +298,9 @@ export const PRODUCTS: Product[] = [
     notes: ['Mörk choklad', 'Kola', 'Hasselnöt'],
     sizes: COFFEE_SIZES(kr(145), kr(269), kr(499)),
     grinds: ESPRESSO_GRINDS,
-    badges: ['bastsaljare'],
-    vatRate: 12,
+    vatRate: 6,
     popularity: 97,
     addedAt: '2025-04-12',
-    style: { bag: '#141414', label: '#e9c46a', ink: '#141414' },
     reviews: [
       { author: 'Filip', rating: 5, date: '2026-11-11', text: 'Bästa espresso jag hittat för min Gaggia.' },
       { author: 'Ida', rating: 5, date: '2026-09-29', text: 'Fantastisk i flat white.' },
@@ -348,10 +322,9 @@ export const PRODUCTS: Product[] = [
     notes: ['Röda bär', 'Apelsin', 'Mjölkchoklad'],
     sizes: COFFEE_SIZES(kr(159), kr(299), kr(559)),
     grinds: ESPRESSO_GRINDS,
-    vatRate: 12,
+    vatRate: 6,
     popularity: 70,
     addedAt: '2026-02-20',
-    style: { bag: '#f4b942', label: '#fffdf5', ink: '#7a4a00' },
     reviews: [{ author: 'Alice', rating: 4, date: '2026-08-08', text: 'Kul och fruktig, kräver lite justering av kvarnen.' }],
   },
   {
@@ -369,10 +342,9 @@ export const PRODUCTS: Product[] = [
     notes: ['Choklad', 'Kanderad apelsin', 'Sirap'],
     sizes: COFFEE_SIZES(kr(149), kr(279), kr(519)),
     grinds: ESPRESSO_GRINDS,
-    vatRate: 12,
+    vatRate: 6,
     popularity: 45,
     addedAt: '2025-12-01',
-    style: { bag: '#8aa1b1', label: '#f5f8fa', ink: '#2c3e4c' },
     reviews: [{ author: 'Lena', rating: 5, date: '2026-10-22', text: 'Äntligen en koffeinfri som smakar kaffe.' }],
   },
   {
@@ -386,8 +358,6 @@ export const PRODUCTS: Product[] = [
     vatRate: 25,
     popularity: 75,
     addedAt: '2025-08-15',
-    style: { bag: '#d9d4cc', label: '#ffffff', ink: '#3b3631' },
-    illustration: 'press',
     reviews: [{ author: 'Gustav', rating: 5, date: '2026-03-18', text: 'Stabil och lätt att diska. Inget slam i koppen.' }],
   },
   {
@@ -401,9 +371,6 @@ export const PRODUCTS: Product[] = [
     vatRate: 25,
     popularity: 72,
     addedAt: '2026-04-01',
-    style: { bag: '#e8dccb', label: '#ffffff', ink: '#6b4f36' },
-    illustration: 'dripper',
-    badges: ['bastsaljare'],
     reviews: [
       { author: 'Maja', rating: 5, date: '2026-09-09', text: 'Så fin! Och kaffet blir jättegott.' },
       { author: 'Viktor', rating: 4, date: '2026-06-30', text: 'Fin, men lite tung.' },
@@ -421,8 +388,6 @@ export const PRODUCTS: Product[] = [
     vatRate: 25,
     popularity: 66,
     addedAt: '2026-01-30',
-    style: { bag: '#3a3a3a', label: '#ffffff', ink: '#1d1d1d' },
-    illustration: 'grinder',
     badges: ['rea'],
     reviews: [{ author: 'Johan', rating: 5, date: '2026-11-01', text: 'Bättre än min gamla elkvarn. Jämn malning.' }],
   },
@@ -437,8 +402,6 @@ export const PRODUCTS: Product[] = [
     vatRate: 25,
     popularity: 60,
     addedAt: '2026-10-10',
-    style: { bag: '#2b2b2b', label: '#ffffff', ink: '#2b2b2b' },
-    illustration: 'kettle',
     badges: ['nyhet'],
     reviews: [],
   },
@@ -453,8 +416,6 @@ export const PRODUCTS: Product[] = [
     vatRate: 25,
     popularity: 55,
     addedAt: '2025-10-20',
-    style: { bag: '#1c1c1c', label: '#ffffff', ink: '#1c1c1c' },
-    illustration: 'scale',
     reviews: [{ author: 'Tove', rating: 4, date: '2026-02-14', text: 'Gör exakt vad den ska.' }],
   },
   {
@@ -467,8 +428,6 @@ export const PRODUCTS: Product[] = [
     vatRate: 25,
     popularity: 68,
     addedAt: '2025-05-05',
-    style: { bag: '#e6d3b3', label: '#ffffff', ink: '#6b5030' },
-    illustration: 'filters',
     reviews: [],
   },
   {
@@ -481,8 +440,6 @@ export const PRODUCTS: Product[] = [
     vatRate: 25,
     popularity: 50,
     addedAt: '2026-09-01',
-    style: { bag: '#9c6b4e', label: '#ffffff', ink: '#5a3a26' },
-    illustration: 'mug',
     reviews: [{ author: 'Ebba', rating: 5, date: '2026-10-18', text: 'Så fin i handen.' }],
   },
   {
@@ -500,8 +457,6 @@ export const PRODUCTS: Product[] = [
     vatRate: 25,
     popularity: 40,
     addedAt: '2025-11-25',
-    style: { bag: '#c0622f', label: '#fff', ink: '#fff' },
-    illustration: 'giftcard',
     reviews: [],
   },
 ];

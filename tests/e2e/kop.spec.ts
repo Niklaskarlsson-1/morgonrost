@@ -17,7 +17,7 @@ test('hela köpet: produkt → varukorg → kassa → bekräftelse', async ({ pa
   await page.getByRole('button', { name: /Slutför köp · 174,10\s?kr/ }).click();
 
   await expect(page).toHaveURL(/\/order\/[\w-]+\?ny=1/);
-  await expect(page.getByRole('heading', { name: 'Tack för din beställning!' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tack för din beställning!' })).toBeInViewport();
   await expect(page.getByText(/Order #\d+/)).toBeVisible();
   await expect(page.getByRole('link', { name: /^Varukorg/ })).not.toContainText(/\d/);
 });

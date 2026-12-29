@@ -37,7 +37,7 @@ async function Listing({ searchParams }: Pick<PageProps<'/produkter'>, 'searchPa
         items={[{ label: 'Hem', href: '/' }, ...(category ? [{ label: 'Produkter', href: '/produkter' }] : []), { label: title }]}
       />
       <header className="mt-4 mb-8">
-        <h1 className="text-4xl font-semibold sm:text-5xl">{title}</h1>
+        <h1 className="text-4xl sm:text-5xl">{title}</h1>
         {category && !f.q && <p className="mt-3 max-w-xl text-muted">{category.description}</p>}
       </header>
 
@@ -108,7 +108,7 @@ async function Listing({ searchParams }: Pick<PageProps<'/produkter'>, 'searchPa
 
         <section aria-labelledby="results-heading">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-            <h2 id="results-heading" className="font-sans text-sm font-medium text-muted" aria-live="polite">
+            <h2 id="results-heading" className="text-sm font-medium tracking-normal text-muted [font-stretch:100%]" aria-live="polite">
               {result.total} {result.total === 1 ? 'produkt' : 'produkter'}
             </h2>
             <SortSelect value={f.sort} options={SORTS} />
@@ -117,10 +117,10 @@ async function Listing({ searchParams }: Pick<PageProps<'/produkter'>, 'searchPa
           <ActiveFilters f={f} />
 
           {result.items.length > 0 ? (
-            <ProductGrid products={result.items} />
+            <ProductGrid products={result.items} eager={4} />
           ) : (
-            <div className="card px-6 py-14 text-center">
-              <p className="font-display text-2xl font-semibold">Inga produkter matchar</p>
+            <div>
+              <p className="text-xl font-semibold">Inga produkter matchar</p>
               <p className="mt-2 text-muted">Prova att ta bort några filter eller sök på något annat.</p>
               <Link href="/produkter" className="btn-primary mt-6">
                 Visa alla produkter
@@ -170,7 +170,7 @@ function Choice({
         // key gör att rutan följer URL:en när man navigerar fram och tillbaka.
         key={String(checked)}
         disabled={empty}
-        className="size-4 accent-espresso"
+        className="size-4 accent-ink"
       />
       <span className="flex-1">{label}</span>
       {count !== undefined && <span className="text-xs text-muted">{count}</span>}
@@ -250,7 +250,7 @@ function ListingSkeleton() {
         <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: 8 }, (_, i) => (
             <div key={i}>
-              <div className="skeleton aspect-square w-full rounded-[var(--radius-card)]" />
+              <div className="skeleton aspect-square w-full rounded-lg" />
               <div className="skeleton mt-3 h-4 w-3/4" />
               <div className="skeleton mt-2 h-4 w-1/2" />
             </div>

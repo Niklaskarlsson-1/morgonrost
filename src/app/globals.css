@@ -1,28 +1,23 @@
 @import "tailwindcss";
 
 /*
- * Morgonrosts färger. Text och knappar klarar WCAG AA-kontrast (4,5:1)
- * mot bakgrunderna de används på.
+ * Vit botten, så att påsarna står för färgen. Himmel, sol och mörkblått kommer från
+ * deras tryck. Text och knappar klarar WCAG AA-kontrast (4,5:1) där de används.
  */
 @theme {
-  --color-cream: #f2eee6;
-  --color-paper: #faf8f3;
-  --color-sand: #e7e1d5;
-  --color-line: #cfc6b6;
-  --color-espresso: #171411;
-  --color-roast: #3b332c;
-  --color-muted: #5e564d;
-  --color-accent: #a8321a;
-  --color-accent-dark: #8a2913;
-  --color-leaf: #2f6b47;
-  --color-alert: #b42318;
+  --color-mist: #f3f3f2;
+  --color-line: #d9dce1;
+  --color-ink: #15181d;
+  --color-muted: #59616b;
+  --color-sky: #b9dcf5;
+  --color-sun: #ffcb52;
+  --color-accent: #1d3f72;
+  --color-accent-dark: #142d54;
+  --color-leaf: #23693f;
+  --color-alert: #b8202f;
 
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 
-  --radius-card: 2px;
-  --shadow-card: none;
   --shadow-pop: 0 16px 40px -20px rgb(23 20 17 / 0.5);
 
   --animate-slide-in: slide-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -49,15 +44,15 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    background: var(--color-cream);
-    color: var(--color-espresso);
+    background: #fff;
+    color: var(--color-ink);
     font-family: var(--font-sans);
   }
   h1, h2, h3 {
-    font-family: var(--font-display);
-    font-stretch: 78%;
-    font-weight: 800;
-    letter-spacing: -0.015em;
+    font-stretch: 92%;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
   :focus-visible {
     outline: 3px solid var(--color-accent);
@@ -65,7 +60,7 @@
     border-radius: 2px;
   }
   ::selection {
-    background: #f2c9b4;
+    background: var(--color-sun);
   }
 }
 
@@ -76,50 +71,43 @@
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-[2px] px-5 py-3 text-sm font-semibold transition
+  @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 text-base font-semibold transition
     disabled:cursor-not-allowed disabled:opacity-60;
 }
 @utility btn-primary {
-  @apply btn bg-espresso text-cream hover:bg-roast;
-}
-@utility btn-accent {
   @apply btn bg-accent text-white hover:bg-accent-dark;
 }
 @utility btn-ghost {
-  @apply btn border border-espresso bg-transparent text-espresso hover:bg-espresso hover:text-cream;
+  @apply btn border border-ink bg-transparent text-ink hover:bg-ink hover:text-white;
 }
 
 @utility card {
-  @apply rounded-[var(--radius-card)] border border-line bg-paper shadow-[var(--shadow-card)];
+  @apply rounded-lg border border-line bg-white;
 }
 
 @utility field-label {
-  @apply mb-1.5 block text-sm font-medium text-espresso;
+  @apply mb-1.5 block text-sm font-medium text-ink;
 }
 @utility field-input {
-  @apply w-full rounded-[2px] border border-line bg-white px-3.5 py-2.5 text-base text-espresso placeholder:text-muted/70
-    transition focus:border-espresso focus:outline-none focus:ring-2 focus:ring-espresso/15
+  @apply w-full rounded-md border border-muted/60 bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-muted
+    transition focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/15
     aria-[invalid=true]:border-alert;
 }
 @utility field-error {
   @apply mt-1.5 text-sm text-alert;
 }
 
-@utility eyebrow {
-  @apply font-mono text-xs font-medium uppercase tracking-wide text-accent;
-}
-
 @utility chip {
-  @apply inline-flex items-center gap-1.5 rounded-[2px] border border-line bg-paper px-3 py-1.5 text-sm transition
-    hover:border-espresso;
+  @apply inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 text-sm transition
+    hover:border-ink;
   &[aria-pressed='true'],
   &[aria-current='page'] {
-    @apply border-espresso bg-espresso text-cream;
+    @apply border-ink bg-ink text-white;
   }
 }
 
 @utility skeleton {
-  @apply animate-pulse bg-sand;
+  @apply animate-pulse bg-mist;
 }
 
 @utility sr-only-focusable {

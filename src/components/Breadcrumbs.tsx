@@ -8,11 +8,11 @@ export function Breadcrumbs({ items }: { items: { label: string; href?: string }
           <li key={item.label} className="flex items-center gap-1.5">
             {i > 0 && <span aria-hidden>/</span>}
             {item.href ? (
-              <Link href={item.href} className="hover:text-espresso hover:underline">
+              <Link href={item.href} className="hover:text-ink hover:underline">
                 {item.label}
               </Link>
             ) : (
-              <span aria-current="page" className="text-espresso">
+              <span aria-current="page" className="text-ink">
                 {item.label}
               </span>
             )}

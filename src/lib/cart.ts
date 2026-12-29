@@ -116,7 +116,7 @@ export interface ShippingMethod {
 export const SHIPPING_METHODS: ShippingMethod[] = [
   { id: 'ombud', label: 'Hämta hos ombud', description: '1–3 arbetsdagar', price: 4900, freeFrom: 49900 },
   { id: 'hem', label: 'Hemleverans', description: '1–3 arbetsdagar, kvällsleverans', price: 7900 },
-  { id: 'express', label: 'Express', description: 'Nästa vardag före kl. 12', price: 12900 },
+  { id: 'express', label: 'Express', description: 'Dagen efter att vi skickat, före kl. 12', price: 12900 },
 ];
 
 export const FREE_SHIPPING_FROM = 49900;

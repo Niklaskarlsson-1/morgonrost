@@ -27,7 +27,11 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  headers: async () => [{ source: '/:path*', headers: securityHeaders }],
+  headers: async () => [
+    { source: '/:path*', headers: securityHeaders },
+    { source: '/bilder/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }] },
+  ],
+  images: { loader: 'custom', loaderFile: './src/lib/image-loader.ts', imageSizes: [160], deviceSizes: [480, 960] },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

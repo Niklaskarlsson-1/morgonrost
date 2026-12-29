@@ -8,13 +8,10 @@ import { SearchBox } from './SearchBox';
 
 export function SiteHeader() {
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-line bg-cream/90 backdrop-blur supports-[backdrop-filter]:bg-cream/75">
-      <div className="bg-espresso py-2 text-center font-mono text-xs text-cream">
-        Vi rostar på tisdagar<span className="hidden sm:inline"> · Fri frakt till ombud över 499 kr</span>
-      </div>
+    <header className="no-print sticky top-0 z-30 border-b border-line bg-white">
       <div className="container-page flex h-16 items-center gap-3 lg:h-[72px] lg:gap-6">
         <MobileNav />
-        <Link href="/" className="font-display text-2xl font-extrabold tracking-tight uppercase [font-stretch:75%] sm:text-[1.7rem]">
+        <Link href="/" className="text-xl font-extrabold tracking-tight [font-stretch:112%] sm:text-2xl">
           Morgonrost
         </Link>
         <nav aria-label="Huvudmeny" className="hidden lg:block">
@@ -49,7 +46,7 @@ function AccountLinkView({ signedIn, name }: { signedIn: boolean; name?: string 
   return (
     <Link
       href={signedIn ? '/mina-sidor' : '/logga-in'}
-      className="inline-flex items-center gap-2 whitespace-nowrap rounded-[2px] px-3 py-2 text-sm font-medium hover:bg-sand"
+      className="inline-flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium hover:bg-mist"
       aria-label={signedIn ? `Mina sidor${name ? `, ${name}` : ''}` : 'Logga in'}
     >
       <svg viewBox="0 0 24 24" className="size-5" aria-hidden>

@@ -1,10 +1,12 @@
 'use server';
 
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth';
 import { checkoutSchema, fieldErrors, readCheckoutForm, type FieldErrors } from '@/lib/checkout';
 import { prisma } from '@/lib/db';
 import { createOrder, EmptyCartError, OutOfStockError } from '@/lib/orders';
+import { clientAddress, MAX_ORDERS, orderCounter } from '@/lib/rate-limit';
 
 export interface CheckoutState {
   errors?: FieldErrors;
@@ -27,11 +29,17 @@ export async function placeOrder(_prev: CheckoutState, form: FormData): Promise<
     return { errors: fieldErrors(parsed.error), message: 'Några uppgifter behöver rättas.', values };
   }
 
+  const client = clientAddress(await headers());
+  if (orderCounter.count(client) >= MAX_ORDERS) {
+    return { message: 'Du har lagt många ordrar på kort tid. Vänta en kvart och försök igen.', values };
+  }
+
   let token: string;
   try {
     const user = await getCurrentUser();
     const order = await createOrder(prisma, parsed.data, user?.id ?? null);
     token = order.publicToken;
+    orderCounter.add(client);
   } catch (err) {
     if (err instanceof OutOfStockError) {
       return {

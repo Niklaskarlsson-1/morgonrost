@@ -37,8 +37,7 @@ async function AccountContent() {
     <>
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">Mina sidor</p>
-          <h1 className="mt-2 text-4xl font-semibold">Hej {user.name.split(' ')[0]}!</h1>
+          <h1 className="text-4xl">Hej {user.name.split(' ')[0]}!</h1>
           <p className="mt-2 text-muted">Inloggad som {user.email}</p>
         </div>
         <form action={logout}>
@@ -49,43 +48,43 @@ async function AccountContent() {
       </div>
 
       <section aria-labelledby="orders-title">
-        <h2 id="orders-title" className="mb-4 text-2xl font-semibold">
+        <h2 id="orders-title" className="mb-4 text-2xl">
           Mina ordrar
         </h2>
         {orders.length === 0 ? (
-          <div className="card px-6 py-12 text-center">
-            <p className="font-semibold">Du har inga ordrar än.</p>
+          <div>
+            <p className="text-muted">Du har inga ordrar än.</p>
             <Link href="/produkter" className="btn-primary mt-5">
-              Börja handla
+              Till produkterna
             </Link>
           </div>
         ) : (
-          <div className="card overflow-x-auto">
+          <div className="overflow-x-auto border-y border-line">
             <table className="w-full text-left text-sm">
               <caption className="sr-only">Dina ordrar, senaste först</caption>
               <thead className="border-b border-line text-muted">
                 <tr>
-                  <th scope="col" className="px-5 py-3 font-medium">Order</th>
-                  <th scope="col" className="px-5 py-3 font-medium">Datum</th>
-                  <th scope="col" className="px-5 py-3 font-medium">Varor</th>
-                  <th scope="col" className="px-5 py-3 font-medium">Status</th>
-                  <th scope="col" className="px-5 py-3 text-right font-medium">Summa</th>
+                  <th scope="col" className="py-3 pr-5 font-medium">Order</th>
+                  <th scope="col" className="py-3 pr-5 font-medium">Datum</th>
+                  <th scope="col" className="py-3 pr-5 font-medium max-sm:hidden">Varor</th>
+                  <th scope="col" className="py-3 pr-5 font-medium">Status</th>
+                  <th scope="col" className="py-3 pl-2 text-right font-medium">Summa</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {orders.map((o) => (
-                  <tr key={o.id} className="hover:bg-paper">
-                    <th scope="row" className="px-5 py-4 font-semibold">
+                  <tr key={o.id}>
+                    <th scope="row" className="py-4 pr-5 font-semibold">
                       <Link href={`/order/${o.publicToken}`} className="underline-offset-4 hover:underline">
                         #{o.number}
                       </Link>
                     </th>
-                    <td className="px-5 py-4">{formatDate(o.createdAt)}</td>
-                    <td className="px-5 py-4">{o.items.reduce((s, i) => s + i.quantity, 0)} st</td>
-                    <td className="px-5 py-4">
+                    <td className="py-4 pr-5">{formatDate(o.createdAt)}</td>
+                    <td className="py-4 pr-5 max-sm:hidden">{o.items.reduce((s, i) => s + i.quantity, 0)} st</td>
+                    <td className="py-4 pr-5">
                       <StatusBadge status={o.status} />
                     </td>
-                    <td className="px-5 py-4 text-right font-medium">{formatPrice(o.total)}</td>
+                    <td className="py-4 pl-2 text-right font-medium">{formatPrice(o.total)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -98,6 +97,6 @@ async function AccountContent() {
 }
 
 function StatusBadge({ status }: { status: keyof typeof STATUS_LABELS }) {
-  const colors = { PAID: 'bg-sand text-espresso', SHIPPED: 'bg-[#e6f0e4] text-leaf', CANCELLED: 'bg-[#fdf1ef] text-alert' };
-  return <span className={`rounded-[2px] px-2.5 py-1 text-xs font-semibold ${colors[status]}`}>{STATUS_LABELS[status]}</span>;
+  const colors = { PAID: 'bg-mist text-ink', SHIPPED: 'bg-[#e6f0e4] text-leaf', CANCELLED: 'bg-[#fdf1ef] text-alert' };
+  return <span className={`rounded-md px-2.5 py-1 text-xs font-semibold ${colors[status]}`}>{STATUS_LABELS[status]}</span>;
 }

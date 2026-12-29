@@ -22,8 +22,8 @@ En webbutik för ett påhittat kafferosteri, byggd som portfolioprojekt. Fokus l
 
 **Kassa och order**
 - Kassa i fyra steg med validering per fält och en felsammanfattning som får fokus och länkar till varje fel.
-- Moms per momssats: 12 % på kaffe, 25 % på utrustning och frakt. Rabattkoden `VALKOMMEN10` räknas per rad så att momsen blir rätt.
-- Servern räknar alltid om priserna. Lagret minskas i samma transaktion som ordern skapas, med villkoret `quantity >= antal`, så två kunder kan aldrig köpa den sista påsen samtidigt. Det finns ett test för just det fallet.
+- Moms per momssats: 6 % på kaffe, 25 % på utrustning och frakt. Rabattkoden `VALKOMMEN10` räknas per rad så att momsen blir rätt.
+- Servern räknar alltid om priserna. Lagret minskas i samma transaktion som ordern skapas, med villkoret `quantity >= antal`, så två kunder kan aldrig köpa den sista påsen samtidigt. Artiklarna låses alltid i samma ordning, så att två köp inte kan fastna i varandra. Det finns tester för båda fallen.
 - Orderbekräftelse via en lång slumpad länk, så att gäster kan se sin order utan konto.
 
 **Konto**
@@ -50,6 +50,8 @@ En webbutik för ett påhittat kafferosteri, byggd som portfolioprojekt. Fokus l
 
 ### Viktiga val
 
+- **Lagret fyller på sig självt.** Butiken får aldrig några leveranser, så en artikel som ingen har köpt på ett dygn går tillbaka till sitt startsaldo. Antalet ordrar och nya konton per besökare är begränsat.
+- **Bilderna är färdiga filer.** De finns i de storlekar som sidan använder, så servern behöver inte skala om något. Det passar en liten gratisserver.
 - **Katalogen ligger i kod, lager och ordrar i databasen.** Produkter ändras sällan och kan då förrenderas och typkontrolleras. Saldon och ordrar ändras hela tiden och ligger i Postgres.
 - **Priser i öre som heltal.** Inga flyttalsfel i summor och moms.
 - **Varukorgen ligger i klienten.** Den är snabb och kräver inget konto. Servern litar aldrig på den: den läser bara vilka artiklar och hur många, och räknar sedan om allt.
@@ -57,7 +59,7 @@ En webbutik för ett påhittat kafferosteri, byggd som portfolioprojekt. Fokus l
 
 ## Kom igång
 
-Kräver Node.js 20 eller senare.
+Kräver Node.js 22 eller senare.
 
 ```bash
 npm install
@@ -76,9 +78,19 @@ npm run lint
 npm run typecheck
 ```
 
+## Produktbilderna
+
+Alla bilder är 3D-renderingar, och påsarnas tryck ritas från produktkatalogen. Solens höjd på påsen visar rostgraden. En ny kaffesort får en bild så här ([Blender](https://www.blender.org) 5.3 och ett Nvidia-kort med OptiX behövs):
+
+```bash
+npx tsx scripts/bilder/etiketter.ts tmp/tryck                            # 1. trycket som PNG
+blender -b -P scripts/bilder/rendera.py -- tmp/tryck tmp/bilder          # 2. rendering
+npx tsx scripts/bilder/webp.ts tmp/bilder                                # 3. WebP i rätt storlekar
+```
+
 ## Driftsättning
 
-`render.yaml` sätter upp en webbtjänst på [Render](https://render.com) ("New → Blueprint"). Databasen ligger hos [Neon](https://neon.tech), vars gratisdatabaser inte stängs av efter 30 dagar som Renders. Klistra in Neons direkta adress (utan `-pooler`) som `DATABASE_URL`. Migrationerna och lagersaldot körs vid varje bygge. Seedningen skriver aldrig över befintlig data.
+`render.yaml` sätter upp en webbtjänst på [Render](https://render.com) ("New → Blueprint"). Databasen ligger hos [Neon](https://neon.tech), vars gratisdatabaser inte stängs av efter 30 dagar som Renders. Klistra in Neons direkta adress (utan `-pooler`) som `DATABASE_URL`. Migrationerna och lagersaldot körs vid varje bygge. `CLIENT_IP_HEADER` pekar ut sidhuvudet där proxyn skriver besökarens adress. Seedningen skriver aldrig över befintlig data.
 
 Fungerar även med andra värdar och databaser (t.ex. Vercel). Sätt `DATABASE_URL` och kör `npx prisma migrate deploy && npm run db:seed` en gång.
 
@@ -90,7 +102,7 @@ src/
   components/     UI uppdelat per område (cart, checkout, product, listing, layout, account, order)
   lib/            affärslogik utan UI: katalog, varukorg och priser, filter, kassa, order, inloggning
 prisma/           schema, migrationer och seed
-scripts/          lokal databas, setup och skärmbilder
+scripts/          lokal databas, setup, skärmbilder och produktbilder
 tests/unit/       Vitest
 tests/e2e/        Playwright
 ```

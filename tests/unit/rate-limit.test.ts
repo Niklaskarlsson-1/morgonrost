@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LoginLimiter, MAX_PER_ACCOUNT, MAX_PER_CLIENT, WINDOW_MS } from '@/lib/rate-limit';
+import { clientAddress, LoginLimiter, MAX_PER_ACCOUNT, MAX_PER_CLIENT, WINDOW_MS } from '@/lib/rate-limit';
 
 const fail = (l: LoginLimiter, client: string, account: string, times: number, now = 0) => {
   for (let i = 0; i < times; i++) l.recordFailure(client, account, now);
@@ -34,5 +34,13 @@ describe('inloggningsspärr', () => {
     const l = new LoginLimiter();
     for (let i = 0; i < MAX_PER_ACCOUNT; i++) l.recordFailure(`10.0.0.${i}`, 'a@x.se', 0);
     expect(l.isBlocked('9.9.9.9', 'a@x.se', 0)).toBe(true);
+  });
+});
+
+describe('besökarens adress', () => {
+  it('läser bara proxyns sidhuvud, aldrig x-forwarded-for som går att hitta på', () => {
+    const headers = new Headers({ 'x-forwarded-for': '6.6.6.6, 1.1.1.1', 'cf-connecting-ip': '1.1.1.1' });
+    expect(clientAddress(headers, 'CF-Connecting-IP')).toBe('1.1.1.1');
+    expect(clientAddress(headers, '')).toBe('okänd');
   });
 });

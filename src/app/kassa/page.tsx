@@ -13,7 +13,7 @@ export default function CheckoutPage() {
   return (
     <div className="container-page py-10">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-4xl font-semibold">Kassa</h1>
+        <h1 className="text-4xl">Kassa</h1>
         <Link href="/varukorg" className="text-sm font-medium text-accent hover:underline">
           ← Tillbaka till varukorgen
         </Link>
@@ -31,7 +31,7 @@ async function CheckoutWithUser() {
   return (
     <>
       {!user && (
-        <p className="mb-8 rounded-[2px] bg-sand px-5 py-4 text-sm">
+        <p className="mb-8 rounded-md bg-mist px-5 py-4 text-sm">
           Har du ett konto?{' '}
           <Link href="/logga-in?till=/kassa" className="font-semibold underline">
             Logga in

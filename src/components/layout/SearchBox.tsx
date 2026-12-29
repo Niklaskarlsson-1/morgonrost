@@ -66,7 +66,7 @@ export function SearchBox({ className = '', autoFocus = false, onNavigate }: { c
         autoFocus={autoFocus}
         enterKeyHint="search"
         placeholder="Sök kaffe, ursprung eller smak…"
-        className="w-full rounded-[2px] border border-line bg-white py-2.5 pr-4 pl-10 text-sm placeholder:text-muted/80 focus:border-espresso focus:outline-none focus:ring-2 focus:ring-espresso/15"
+        className="w-full rounded-md border border-line bg-white py-2.5 pr-4 pl-10 text-sm placeholder:text-muted/80 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/15"
         value={q}
         onChange={(e) => {
           setQ(e.target.value);
@@ -90,7 +90,7 @@ export function SearchBox({ className = '', autoFocus = false, onNavigate }: { c
         }}
       />
       {showList && (
-        <div className="absolute top-full right-0 left-0 z-40 mt-2 overflow-hidden rounded-[2px] border border-line bg-paper shadow-[var(--shadow-pop)] animate-rise">
+        <div className="absolute top-full right-0 left-0 z-40 mt-2 overflow-hidden rounded-md border border-line bg-white shadow-[var(--shadow-pop)] animate-rise">
           {results.length > 0 ? (
             <ul id={listId} role="listbox" aria-label="Sökförslag">
               {results.map((p, i) => (
@@ -99,12 +99,12 @@ export function SearchBox({ className = '', autoFocus = false, onNavigate }: { c
                   id={`${id}-opt-${i}`}
                   role="option"
                   aria-selected={i === active}
-                  className={`flex cursor-pointer items-center gap-3 px-3 py-2 ${i === active ? 'bg-sand' : 'hover:bg-sand/60'}`}
+                  className={`flex cursor-pointer items-center gap-3 px-3 py-2 ${i === active ? 'bg-mist' : 'hover:bg-mist/60'}`}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => go(`/produkt/${p.slug}`)}
                   onMouseEnter={() => setActive(i)}
                 >
-                  <ProductImage product={p} className="size-10 shrink-0 rounded-[2px]" decorative />
+                  <ProductImage product={p} className="size-10 shrink-0 rounded-md" decorative />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{p.name}</span>
                     <span className="block truncate text-xs text-muted">{p.origin ?? p.short}</span>
@@ -120,7 +120,7 @@ export function SearchBox({ className = '', autoFocus = false, onNavigate }: { c
           )}
           <Link
             href={`/produkter?q=${encodeURIComponent(q.trim())}`}
-            className="block border-t border-line px-4 py-2.5 text-sm font-medium text-accent hover:bg-sand/60"
+            className="block border-t border-line px-4 py-2.5 text-sm font-medium text-accent hover:bg-mist/60"
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
               setOpen(false);

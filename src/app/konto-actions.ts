@@ -1,12 +1,13 @@
 'use server';
 
+import { Prisma } from '@prisma/client';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { endSession, startSession } from '@/lib/auth';
 import { loginSchema, safeRedirect, signupSchema, type AuthField, type AuthState } from '@/lib/account';
 import { prisma } from '@/lib/db';
 import { DUMMY_HASH, hashPassword, verifyPassword } from '@/lib/password';
-import { clientAddress, loginLimiter } from '@/lib/rate-limit';
+import { clientAddress, loginLimiter, MAX_SIGNUPS, signupCounter } from '@/lib/rate-limit';
 import type { ZodError } from 'zod';
 
 function errorsOf(error: ZodError): AuthState['errors'] {
@@ -46,15 +47,26 @@ export async function signup(_prev: AuthState, form: FormData): Promise<AuthStat
   const parsed = signupSchema.safeParse({ ...values, password: form.get('password') });
   if (!parsed.success) return { errors: errorsOf(parsed.error), values };
 
-  const exists = await prisma.user.findUnique({ where: { email: parsed.data.email }, select: { id: true } });
-  if (exists) {
-    return { errors: { email: 'Det finns redan ett konto med den e-postadressen. Logga in i stället.' }, values };
+  const client = clientAddress(await headers());
+  if (signupCounter.count(client) >= MAX_SIGNUPS) {
+    return { message: 'För många nya konton på kort tid. Vänta en kvart och försök igen.', values };
   }
 
-  const user = await prisma.user.create({
-    data: { name: parsed.data.name, email: parsed.data.email, passwordHash: await hashPassword(parsed.data.password) },
-  });
-  await startSession(user.id);
+  // Databasen avgör om adressen är upptagen. En kontroll i förväg skulle missa två som registrerar sig samtidigt.
+  let userId: string;
+  try {
+    const user = await prisma.user.create({
+      data: { name: parsed.data.name, email: parsed.data.email, passwordHash: await hashPassword(parsed.data.password) },
+    });
+    userId = user.id;
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+      return { errors: { email: 'Det finns redan ett konto med den e-postadressen. Logga in i stället.' }, values };
+    }
+    throw err;
+  }
+  signupCounter.add(client);
+  await startSession(userId);
   redirect(safeRedirect(form.get('till')));
 }
 

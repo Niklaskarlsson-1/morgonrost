@@ -5,10 +5,10 @@ import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { BuyBox, StockLoaded } from '@/components/product/BuyBox';
 import { Gallery } from '@/components/product/Gallery';
 import { ProductGrid } from '@/components/product/ProductCard';
+import { RoastSun } from '@/components/product/RoastSun';
 import { Stars } from '@/components/product/Stars';
 import {
   averageRating,
-  BADGE_LABELS,
   categoryLabel,
   fromPrice,
   getProduct,
@@ -68,14 +68,14 @@ function ProductSkeleton() {
     <div className="container-page py-8" aria-busy="true" aria-label="Laddar produkten">
       <div className="skeleton h-4 w-56" />
       <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-        <div className="skeleton aspect-square w-full rounded-[var(--radius-card)]" />
+        <div className="skeleton aspect-square w-full rounded-lg" />
         <div className="space-y-4">
           <div className="skeleton h-4 w-32" />
           <div className="skeleton h-12 w-3/4" />
           <div className="skeleton h-5 w-full" />
           <div className="skeleton mt-8 h-8 w-24" />
           <div className="skeleton h-11 w-64" />
-          <div className="skeleton h-12 w-full rounded-[2px]" />
+          <div className="skeleton h-12 w-full rounded-md" />
         </div>
       </div>
     </div>
@@ -86,7 +86,6 @@ function ProductContent({ slug }: { slug: string }) {
   const product = getProduct(slug);
   if (!product) notFound();
 
-  const rating = averageRating(product);
   const related = PRODUCTS.filter((p) => p.category === product.category && p.slug !== product.slug)
     .sort((a, b) => b.popularity - a.popularity)
     .slice(0, 4);
@@ -103,43 +102,20 @@ function ProductContent({ slug }: { slug: string }) {
       />
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-        <Gallery product={product} />
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <Gallery product={product} />
+        </div>
 
         <div>
-          {product.badges && (
-            <p className="mb-3 flex gap-2">
-              {product.badges.map((b) => (
-                <span key={b} className="rounded-[2px] bg-sand px-2.5 py-1 text-xs font-semibold">
-                  {BADGE_LABELS[b]}
-                </span>
-              ))}
-            </p>
-          )}
-          {product.origin && (
-            <p className="eyebrow">
-              {[product.origin, product.roast && roastLabel(product.roast)].filter(Boolean).join(' · ')}
-            </p>
-          )}
-          <h1 className="mt-2 text-4xl leading-tight font-semibold sm:text-5xl">{product.name}</h1>
-          {rating !== null && (
-            <a href="#recensioner" className="mt-3 inline-flex items-center gap-2 text-sm text-muted hover:text-espresso">
-              <Stars rating={rating} />
-              <span>
-                {rating.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} ({product.reviews.length}{' '}
-                {product.reviews.length === 1 ? 'recension' : 'recensioner'})
-              </span>
-            </a>
-          )}
+          <h1 className="text-4xl sm:text-5xl">{product.name}</h1>
           <p className="mt-4 text-lg text-muted">{product.short}</p>
-
-          {product.notes && (
-            <ul className="mt-5 flex flex-wrap gap-2" aria-label="Smaknoter">
-              {product.notes.map((n) => (
-                <li key={n} className="rounded-[2px] border border-line bg-paper px-3 py-1 text-sm">
-                  {n}
-                </li>
-              ))}
-            </ul>
+          {product.roast && (
+            <p className="mt-5 flex items-center gap-3">
+              <RoastSun roast={product.roast} />
+              <span>
+                {roastLabel(product.roast)} från {product.origin === 'Blend' ? product.region : product.origin}
+              </span>
+            </p>
           )}
 
           <div className="mt-8 border-t border-line pt-8">
@@ -151,11 +127,9 @@ function ProductContent({ slug }: { slug: string }) {
             </BuyBox>
           </div>
 
-          <ul className="mt-8 space-y-2 text-sm text-muted">
-            <li>✓ Fri frakt till ombud över 499 kr</li>
-            <li>✓ 30 dagars öppet köp</li>
-            {product.vatRate === 12 && <li>✓ Rostas på tisdagar och skickas inom fem dagar</li>}
-          </ul>
+          <p className="mt-6 text-sm text-muted">
+            {product.roast && 'Rostas på tisdag och skickas på onsdag. '}Fri frakt till ombud från 499 kr.
+          </p>
 
           <div className="mt-8 divide-y divide-line border-y border-line">
             <Details title="Om produkten" open>
@@ -175,13 +149,13 @@ function ProductContent({ slug }: { slug: string }) {
                     .map(([k, v]) => (
                       <div key={k} className="contents">
                         <dt className="text-muted">{k}</dt>
-                        <dd className="font-medium text-espresso">{v}</dd>
+                        <dd className="font-medium text-ink">{v}</dd>
                       </div>
                     ))}
                 </dl>
               </Details>
             )}
-            <Details title={product.vatRate === 12 ? 'Bryggtips' : 'Skötselråd'}>
+            <Details title={product.roast ? 'Bryggtips' : 'Skötselråd'}>
               <ul className="list-disc space-y-1 pl-5">
                 {BREW_TIPS[product.category].map((t) => (
                   <li key={t}>{t}</li>
@@ -202,7 +176,7 @@ function ProductContent({ slug }: { slug: string }) {
 
       {related.length > 0 && (
         <section className="mt-20" aria-labelledby="related-title">
-          <h2 id="related-title" className="text-3xl font-semibold">
+          <h2 id="related-title" className="text-3xl">
             Du kanske också gillar
           </h2>
           <div className="mt-8">
@@ -235,57 +209,39 @@ function Details({ title, open, children }: { title: string; open?: boolean; chi
 
 function Reviews({ product }: { product: Product }) {
   const rating = averageRating(product);
-  const counts = [5, 4, 3, 2, 1].map((stars) => ({ stars, n: product.reviews.filter((r) => r.rating === stars).length }));
+  if (rating === null) return null;
   return (
-    <section id="recensioner" className="mt-20 scroll-mt-28" aria-labelledby="reviews-title">
-      <h2 id="reviews-title" className="text-3xl font-semibold">
-        Recensioner
-      </h2>
-      {rating === null ? (
-        <p className="mt-4 text-muted">Inga recensioner än. Bli först att tycka till efter ditt köp!</p>
-      ) : (
-        <div className="mt-8 grid gap-10 md:grid-cols-[280px_1fr]">
-          <div>
-            <p className="font-display text-5xl font-semibold">{rating.toLocaleString('sv-SE', { maximumFractionDigits: 1 })}</p>
-            <Stars rating={rating} className="size-5" />
-            <p className="mt-1 text-sm text-muted">
-              Baserat på {product.reviews.length} {product.reviews.length === 1 ? 'recension' : 'recensioner'}
+    <section className="mt-20 grid gap-6 lg:grid-cols-[17rem_1fr] lg:gap-12" aria-labelledby="reviews-title">
+      <div>
+        <h2 id="reviews-title" className="text-3xl">
+          Recensioner
+        </h2>
+        <p className="mt-3 flex items-center gap-2">
+          <Stars rating={rating} />
+          {rating.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} av 5
+        </p>
+        <p className="mt-2 text-sm text-muted">Påhittade, precis som butiken.</p>
+      </div>
+      <ul className="divide-y divide-line border-y border-line">
+        {product.reviews.map((r) => (
+          <li key={r.author + r.date} className="py-5">
+            <p className="text-lg">{r.text}</p>
+            <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+              <Stars rating={r.rating} className="size-3.5" />
+              <span>{r.author}</span>
+              <time dateTime={r.date}>
+                {new Date(r.date).toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', year: 'numeric' })}
+              </time>
             </p>
-            <ul className="mt-5 space-y-1.5">
-              {counts.map(({ stars, n }) => (
-                <li key={stars} className="flex items-center gap-2 text-sm">
-                  <span className="w-12 text-muted">{stars} stj.</span>
-                  <span className="h-2 flex-1 overflow-hidden rounded-[2px] bg-sand" aria-hidden>
-                    <span className="block h-full rounded-[2px] bg-[#c98a1b]" style={{ width: `${(n / product.reviews.length) * 100}%` }} />
-                  </span>
-                  <span className="w-4 text-right text-muted">{n}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <ul className="divide-y divide-line">
-            {product.reviews.map((r) => (
-              <li key={r.author + r.date} className="py-5 first:pt-0">
-                <div className="flex items-center justify-between gap-4">
-                  <Stars rating={r.rating} />
-                  <time dateTime={r.date} className="text-sm text-muted">
-                    {new Date(r.date).toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', year: 'numeric' })}
-                  </time>
-                </div>
-                <p className="mt-2">{r.text}</p>
-                <p className="mt-2 text-sm font-medium text-muted">{r.author} · Verifierat köp</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
 
-/** Strukturerad data så att Google kan visa pris och betyg i sökresultaten. */
+/** Strukturerad data så att sökmotorer kan visa priset. Betygen är påhittade och hör inte hemma där. */
 function ProductJsonLd({ product }: { product: Product }) {
-  const rating = averageRating(product);
   const data = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -301,9 +257,6 @@ function ProductJsonLd({ product }: { product: Product }) {
       highPrice: (Math.max(...(product.sizes?.map((s) => s.price ?? 0) ?? [product.price])) / 100).toFixed(2),
       offerCount: product.sizes?.length ?? 1,
     },
-    ...(rating !== null && {
-      aggregateRating: { '@type': 'AggregateRating', ratingValue: rating.toFixed(1), reviewCount: product.reviews.length },
-    }),
   };
   return (
     <script

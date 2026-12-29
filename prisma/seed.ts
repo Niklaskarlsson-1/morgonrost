@@ -5,16 +5,9 @@
 import { PrismaClient } from '@prisma/client';
 import { allStockSkus } from '../src/lib/catalog.ts';
 import { hashPassword } from '../src/lib/password.ts';
+import { startQuantity } from '../src/lib/stock-levels.ts';
 
 const prisma = new PrismaClient();
-
-/** Några artiklar har lite eller inget i lager, så att det syns hur butiken hanterar det. */
-export const SPECIAL_STOCK: Record<string, number> = {
-  'nyamasheke-gitesi:1kg': 0,
-  'kirinyaga-karimikui:250g': 3,
-  'handkvarn-precis': 4,
-  'vattenkokare-svanhals': 0,
-};
 
 export const DEMO_USER = { email: 'demo@morgonrost.test', name: 'Demo Kund', password: 'kaffe1234' };
 
@@ -23,7 +16,7 @@ async function main() {
   for (const sku of skus) {
     await prisma.stock.upsert({
       where: { sku },
-      create: { sku, quantity: SPECIAL_STOCK[sku] ?? 40 },
+      create: { sku, quantity: startQuantity(sku) },
       update: {},
     });
   }

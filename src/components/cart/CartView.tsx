@@ -19,11 +19,10 @@ export function CartView() {
 
   if (totals.lines.length === 0) {
     return (
-      <div className="card px-6 py-16 text-center">
-        <p className="font-display text-2xl font-semibold">Varukorgen är tom</p>
-        <p className="mt-2 text-muted">Hitta något gott att lägga i den.</p>
+      <div>
+        <p className="text-lg text-muted">Varukorgen är tom.</p>
         <Link href="/produkter" className="btn-primary mt-6">
-          Börja handla
+          Till produkterna
         </Link>
       </div>
     );
@@ -35,7 +34,7 @@ export function CartView() {
         {totals.lines.map((l) => (
           <li key={l.key} className="flex gap-4 py-5 sm:gap-6">
             <Link href={`/produkt/${l.product.slug}`} className="shrink-0" tabIndex={-1} aria-hidden>
-              <ProductImage product={l.product} decorative className="size-24 rounded-[2px] sm:size-28" />
+              <ProductImage product={l.product} decorative className="size-24 rounded-md sm:size-28" />
             </Link>
             <div className="flex min-w-0 flex-1 flex-col">
               <div className="flex justify-between gap-4">
@@ -65,8 +64,8 @@ export function CartView() {
         ))}
       </ul>
 
-      <aside className="card h-fit space-y-5 p-6 lg:sticky lg:top-32" aria-labelledby="summary-title">
-        <h2 id="summary-title" className="text-xl font-semibold">
+      <aside className="card h-fit space-y-5 p-6 lg:sticky lg:top-24" aria-labelledby="summary-title">
+        <h2 id="summary-title" className="text-xl">
           Sammanfattning
         </h2>
         <dl className="space-y-2 text-sm">
@@ -88,7 +87,7 @@ export function CartView() {
           </div>
         </dl>
         <FreeShippingBar left={totals.freeShippingLeft} />
-        <Link href="/kassa" className="btn-accent w-full py-3.5 text-base">
+        <Link href="/kassa" className="btn-primary w-full py-3.5 text-base">
           Gå till kassan
         </Link>
         <p className="text-center text-xs text-muted">Rabattkoder anges i kassan.</p>

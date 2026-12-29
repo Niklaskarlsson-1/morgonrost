@@ -1,5 +1,5 @@
 /**
- * Tar skärmbilderna till README:n. Kräver att `npm run dev` körs.
+ * Tar skärmbilderna till README:n. Kräver att butiken körs på port 3000.
  * Kör: npx tsx scripts/screenshots.ts
  */
 import { chromium } from '@playwright/test';

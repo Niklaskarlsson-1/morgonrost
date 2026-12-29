@@ -1,12 +1,15 @@
 'use client';
 
-import { createContext, use, useEffect, useId, useState, type ReactNode } from 'react';
-import { MAX_QTY } from '@/lib/cart';
+import { createContext, use, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { MAX_QTY, type CartItem } from '@/lib/cart';
 import { stockSku, type Option, type Product } from '@/lib/catalog';
 import { useAddToCart } from '../cart/CartDrawer';
 import { Price } from './Price';
 
 const LOW_STOCK = 5;
+
+/** Svarar inte databasen inom den här tiden läggs varan i korgen ändå. Kassan kontrollerar alltid lagret. */
+const STOCK_TIMEOUT_MS = 5000;
 
 type Stock = Record<string, number>;
 
@@ -21,13 +24,49 @@ export function StockLoaded({ stock }: { stock: Stock }) {
 
 /**
  * Val av storlek, malning och antal, och knappen för att lägga i varukorgen.
- * Lagersaldot kommer efteråt genom children. Tills dess går det ändå att handla, och
- * rutan byts aldrig ut, så att varken klick eller val går förlorade när saldot kommer.
+ * Lagersaldot kommer efteråt genom children. Den som klickar innan dess får vänta tills
+ * saldot är känt, så att en slutsåld vara aldrig hamnar i korgen. Rutan byts aldrig ut,
+ * så varken klick eller val går förlorade.
  */
 export function BuyBox({ product, children }: { product: Product; children: ReactNode }) {
   const [stock, setStock] = useState<Stock | null>(null);
+  const [waiting, setWaiting] = useState(false);
+  const pending = useRef<{ item: CartItem; timer: number } | null>(null);
   const addToCart = useAddToCart();
   const qtyId = useId();
+
+  /** Tar fram köpet som väntar på lagersaldot, om det finns något. */
+  const takePending = useCallback(() => {
+    const item = pending.current?.item;
+    window.clearTimeout(pending.current?.timer);
+    pending.current = null;
+    setWaiting(false);
+    return item;
+  }, []);
+
+  const onStock = useCallback(
+    (loaded: Stock) => {
+      setStock(loaded);
+      const item = takePending();
+      const inStock = item ? (loaded[stockSku(item.slug, item.size)] ?? 0) : 0;
+      if (item && inStock > 0) addToCart({ ...item, qty: Math.min(item.qty, inStock) });
+    },
+    [addToCart, takePending]
+  );
+
+  // Lämnar kunden sidan ska inget läggas i korgen i efterhand.
+  useEffect(() => () => window.clearTimeout(pending.current?.timer), []);
+
+  function add(item: CartItem) {
+    if (stock) return addToCart(item);
+    if (pending.current) return;
+    setWaiting(true);
+    const timer = window.setTimeout(() => {
+      const late = takePending();
+      if (late) addToCart(late);
+    }, STOCK_TIMEOUT_MS);
+    pending.current = { item, timer };
+  }
 
   const available = (size?: Option) => (stock ? (stock[stockSku(product.slug, size?.id)] ?? 0) : null);
   const firstInStock = product.sizes?.find((s) => (available(s) ?? 1) > 0) ?? product.sizes?.[0];
@@ -45,7 +84,8 @@ export function BuyBox({ product, children }: { product: Product; children: Reac
 
   function buy() {
     if (soldOut) return;
-    addToCart({ slug: product.slug, size: size?.id, grind: grind?.id, qty: Math.min(qty, maxQty) });
+    setSize(size);
+    add({ slug: product.slug, size: size?.id, grind: grind?.id, qty: Math.min(qty, maxQty) });
     setQty(1);
   }
 
@@ -59,7 +99,7 @@ export function BuyBox({ product, children }: { product: Product; children: Reac
     setSize(early);
     setGrind(chosenGrind);
     if (available(early) === 0) return;
-    addToCart({ slug: product.slug, size: early?.id, grind: chosenGrind?.id, qty: 1 });
+    add({ slug: product.slug, size: early?.id, grind: chosenGrind?.id, qty: 1 });
   }
 
   return (
@@ -94,13 +134,13 @@ export function BuyBox({ product, children }: { product: Product; children: Reac
       {product.grinds && <OptionGroup legend="Malning" name="grind" options={product.grinds} value={grind?.id} onChange={setGrind} />}
 
       <StockStatus left={left} />
-      <StockContext value={setStock}>{children}</StockContext>
+      <StockContext value={onStock}>{children}</StockContext>
 
       <div className="flex gap-3">
-        <div className="flex items-center rounded-[2px] border border-line bg-white">
+        <div className="flex items-center rounded-md border border-line bg-white">
           <button
             type="button"
-            className="grid size-11 place-items-center rounded-[2px] text-lg hover:bg-sand disabled:opacity-40"
+            className="grid size-11 place-items-center rounded-md text-lg hover:bg-mist disabled:opacity-40"
             onClick={() => setQty((q) => Math.max(1, q - 1))}
             disabled={qty <= 1 || soldOut}
             aria-label="Minska antal"
@@ -123,7 +163,7 @@ export function BuyBox({ product, children }: { product: Product; children: Reac
           />
           <button
             type="button"
-            className="grid size-11 place-items-center rounded-[2px] text-lg hover:bg-sand disabled:opacity-40"
+            className="grid size-11 place-items-center rounded-md text-lg hover:bg-mist disabled:opacity-40"
             onClick={() => setQty((q) => Math.min(maxQty, q + 1))}
             disabled={qty >= maxQty || soldOut}
             aria-label="Öka antal"
@@ -131,8 +171,8 @@ export function BuyBox({ product, children }: { product: Product; children: Reac
             +
           </button>
         </div>
-        <button type="submit" className="btn-accent flex-1 py-3.5 text-base" disabled={soldOut}>
-          {soldOut ? 'Slut i lager' : 'Lägg i varukorgen'}
+        <button type="submit" className="btn-primary flex-1 py-3.5 text-base" disabled={soldOut}>
+          {soldOut ? 'Slut i lager' : waiting ? 'Kontrollerar lagret…' : 'Lägg i varukorgen'}
         </button>
       </div>
     </form>
@@ -165,7 +205,7 @@ function OptionGroup({
           return (
             <label
               key={o.id}
-              className="relative cursor-pointer rounded-[2px] border border-line bg-white px-4 py-2.5 text-sm font-medium transition hover:border-espresso has-[:checked]:border-espresso has-[:checked]:bg-espresso has-[:checked]:text-cream has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+              className="relative cursor-pointer rounded-md border border-line bg-white px-4 py-2.5 text-sm font-medium transition hover:border-ink has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-white has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
             >
               <input
                 type="radio"
@@ -190,10 +230,10 @@ function StockStatus({ left }: { left: number | null }) {
     left === null
       ? ['bg-line', 'Kontrollerar lagersaldo…']
       : left === 0
-        ? ['bg-alert', 'Slut i lager just nu. Välj en annan storlek eller kom tillbaka snart.']
+        ? ['bg-alert', 'Slut i lager just nu.']
         : left <= LOW_STOCK
-          ? ['bg-[#c98a1b]', `Bara ${left} kvar i lager. Skickas inom 1–2 vardagar.`]
-          : ['bg-leaf', 'I lager. Skickas inom 1–2 vardagar.'];
+          ? ['bg-[#c98a1b]', `Bara ${left} kvar i lager.`]
+          : ['bg-leaf', 'I lager.'];
   return (
     <p className="flex items-center gap-2 text-sm" aria-live="polite">
       <span className={`size-2.5 shrink-0 rounded-full ${dot}`} aria-hidden />

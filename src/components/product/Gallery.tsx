@@ -20,16 +20,16 @@ export function Gallery({ product }: { product: Product }) {
                 onClick={() => setCurrent(i)}
                 aria-pressed={i === current}
                 aria-label={`Visa bild ${i + 1} av ${views.length}: ${imageLabel(product, v)}`}
-                className="block overflow-hidden rounded-[2px] border-2 border-transparent transition aria-pressed:border-espresso"
+                className="block overflow-hidden rounded-md border-2 border-transparent transition aria-pressed:border-ink"
               >
-                <ProductImage product={product} view={v} decorative className="size-16 md:size-20" />
+                <ProductImage product={product} view={v} decorative sizes="80px" className="size-16 md:size-20" />
               </button>
             </li>
           ))}
         </ul>
       )}
-      <div className="flex-1 overflow-hidden rounded-[var(--radius-card)]">
-        <ProductImage key={views[current]} product={product} view={views[current]} className="aspect-square w-full animate-fade-in" />
+      <div className="flex-1 overflow-hidden rounded-lg">
+        <ProductImage key={views[current]} product={product} view={views[current]} eager sizes="(min-width: 1024px) 600px, 100vw" className="aspect-square w-full" />
       </div>
     </div>
   );

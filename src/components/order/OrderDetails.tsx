@@ -1,8 +1,6 @@
 import type { Order, OrderItem } from '@prisma/client';
 import Link from 'next/link';
 import { getProduct } from '@/lib/catalog';
-import { SHIPPING_METHODS } from '@/lib/cart';
-import { PAYMENT_METHODS } from '@/lib/checkout';
 import { formatPrice } from '@/lib/money';
 import { ProductImage } from '../ProductImage';
 
@@ -18,21 +16,18 @@ export function formatDate(d: Date) {
 
 /** Visar en sparad order. Används av både orderbekräftelsen och Mina sidor. */
 export function OrderDetails({ order }: { order: Order & { items: OrderItem[] } }) {
-  const shipping = SHIPPING_METHODS.find((m) => m.id === order.shippingMethod);
-  const payment = PAYMENT_METHODS.find((m) => m.id === order.paymentMethod);
-
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
-      <section aria-labelledby="items-title" className="card p-6">
-        <h2 id="items-title" className="mb-4 text-xl font-semibold">
+    <div className="grid gap-10 lg:grid-cols-[1fr_360px] lg:gap-16">
+      <section aria-labelledby="items-title">
+        <h2 id="items-title" className="mb-4 text-xl">
           Varor
         </h2>
-        <ul className="divide-y divide-line">
+        <ul className="divide-y divide-line border-y border-line">
           {order.items.map((item) => {
             const product = getProduct(item.slug);
             return (
               <li key={item.id} className="flex items-center gap-4 py-4">
-                {product && <ProductImage product={product} decorative className="size-16 shrink-0 rounded-[2px]" />}
+                {product && <ProductImage product={product} decorative className="size-16 shrink-0 rounded-md" />}
                 <div className="min-w-0 flex-1">
                   {product ? (
                     <Link href={`/produkt/${item.slug}`} className="font-medium hover:underline">
@@ -53,9 +48,9 @@ export function OrderDetails({ order }: { order: Order & { items: OrderItem[] } 
         </ul>
       </section>
 
-      <div className="space-y-6">
-        <section aria-labelledby="sum-title" className="card p-6">
-          <h2 id="sum-title" className="mb-4 text-xl font-semibold">
+      <div className="space-y-10">
+        <section aria-labelledby="sum-title">
+          <h2 id="sum-title" className="mb-4 text-xl">
             Summa
           </h2>
           <dl className="space-y-2 text-sm">
@@ -70,12 +65,12 @@ export function OrderDetails({ order }: { order: Order & { items: OrderItem[] } 
           </dl>
         </section>
 
-        <section aria-labelledby="delivery-title" className="card space-y-4 p-6 text-sm">
-          <h2 id="delivery-title" className="text-xl font-semibold">
+        <section aria-labelledby="delivery-title" className="space-y-4 text-sm">
+          <h2 id="delivery-title" className="text-xl">
             Leverans och betalning
           </h2>
           <div>
-            <h3 className="font-semibold">Levereras till</h3>
+            <h3 className="">Levereras till</h3>
             <address className="text-muted not-italic">
               {order.name}
               <br />
@@ -85,12 +80,12 @@ export function OrderDetails({ order }: { order: Order & { items: OrderItem[] } 
             </address>
           </div>
           <div>
-            <h3 className="font-semibold">Leveranssätt</h3>
-            <p className="text-muted">{shipping?.label ?? order.shippingMethod}</p>
+            <h3 className="">Leveranssätt</h3>
+            <p className="text-muted">{order.shippingMethod}</p>
           </div>
           <div>
-            <h3 className="font-semibold">Betalsätt</h3>
-            <p className="text-muted">{payment?.label ?? order.paymentMethod} (demo)</p>
+            <h3 className="">Betalsätt</h3>
+            <p className="text-muted">{order.paymentMethod} (demo)</p>
           </div>
         </section>
       </div>

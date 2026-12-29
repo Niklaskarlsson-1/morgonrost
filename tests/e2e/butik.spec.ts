@@ -27,6 +27,19 @@ test('en okänd produkt ger 404', async ({ page }) => {
   expect(res?.status()).toBe(404);
 });
 
+test('en trasigt kodad adress ger inget serverfel', async ({ request }) => {
+  const res = await request.get('/produkt/%E0%A4%A');
+  expect(res.status()).toBeLessThan(500);
+});
+
+test('en slutsåld vara hamnar inte i korgen även om man klickar innan lagret är känt', async ({ page }) => {
+  await page.goto('/produkt/vattenkokare-svanhals', { waitUntil: 'commit' });
+  await page.locator('form button[type="submit"].btn-primary').click({ force: true });
+  await expect(page.getByRole('button', { name: 'Slut i lager' })).toBeDisabled();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByRole('link', { name: 'Varukorg tom' })).toBeVisible();
+});
+
 test('inloggning med demokontot visar Mina sidor', async ({ page }) => {
   await page.goto('/logga-in');
   await page.getByLabel('E-post').fill('demo@morgonrost.test');

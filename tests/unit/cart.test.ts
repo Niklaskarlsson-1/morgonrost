@@ -49,11 +49,11 @@ describe('priceCart', () => {
     expect(t.itemCount).toBe(2);
   });
 
-  it('räknar moms per momssats: 12 % på kaffe, 25 % på utrustning och frakt', () => {
+  it('räknar moms per momssats: 6 % på kaffe, 25 % på utrustning och frakt', () => {
     const kvarnPris = getProduct('handkvarn-precis')!.price;
     const t = priceCart([huila500, kvarn], { shipping: 'express' });
     expect(t.vat).toEqual([
-      { rate: 12, amount: Math.round((25900 * 12) / 112) },
+      { rate: 6, amount: Math.round((25900 * 6) / 106) },
       { rate: 25, amount: Math.round((kvarnPris * 25) / 125) + Math.round((12900 * 25) / 125) },
     ]);
     expect(t.total).toBe(25900 + kvarnPris + 12900);
@@ -64,7 +64,7 @@ describe('priceCart', () => {
     expect(t.discountCode).toBe('VALKOMMEN10');
     expect(t.discount).toBe(2590);
     expect(t.total).toBe(25900 - 2590);
-    expect(t.vat[0].amount).toBe(Math.round(((25900 - 2590) * 12) / 112));
+    expect(t.vat[0].amount).toBe(Math.round(((25900 - 2590) * 6) / 106));
   });
 
   it('ignorerar okända rabattkoder', () => {

@@ -15,3 +15,6 @@ services:
       - key: DATABASE_URL
         # Neons direkta adress (utan "-pooler"). Fylls i på Render och ligger aldrig i koden.
         sync: false
+      - key: CLIENT_IP_HEADER
+        # Besökarens adress, satt av Cloudflare framför Render. Används av spärren mot upprepade försök.
+        value: CF-Connecting-IP

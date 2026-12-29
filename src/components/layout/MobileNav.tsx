@@ -15,7 +15,7 @@ export function MobileNav() {
     <>
       <button
         type="button"
-        className="rounded-[2px] p-2 hover:bg-sand lg:hidden"
+        className="rounded-md p-2 hover:bg-mist lg:hidden"
         aria-label="Öppna menyn"
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
@@ -27,14 +27,14 @@ export function MobileNav() {
       <dialog
         ref={dialog}
         aria-label="Meny"
-        className="fixed inset-y-0 left-0 m-0 h-full max-h-none w-[85%] max-w-sm bg-paper p-0 text-espresso backdrop:bg-espresso/40"
+        className="fixed inset-y-0 left-0 m-0 h-full max-h-none w-[85%] max-w-sm bg-white p-0 text-ink backdrop:bg-ink/40"
         onClick={(e) => {
           if (e.target === dialog.current) close();
         }}
       >
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
-          <span className="font-display text-xl font-semibold">Morgonrost</span>
-          <button type="button" onClick={close} className="rounded-[2px] p-2 hover:bg-sand" aria-label="Stäng menyn">
+          <span className="text-xl font-semibold">Morgonrost</span>
+          <button type="button" onClick={close} className="rounded-md p-2 hover:bg-mist" aria-label="Stäng menyn">
             <CloseIcon />
           </button>
         </div>
@@ -44,13 +44,13 @@ export function MobileNav() {
             <ul className="space-y-1">
               {NAV_LINKS.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} onClick={close} className="block rounded-[2px] px-3 py-3 text-lg font-medium hover:bg-sand">
+                  <Link href={l.href} onClick={close} className="block rounded-md px-3 py-3 text-lg font-medium hover:bg-mist">
                     {l.label}
                   </Link>
                 </li>
               ))}
               <li>
-                <Link href="/mina-sidor" onClick={close} className="block rounded-[2px] px-3 py-3 text-lg font-medium hover:bg-sand">
+                <Link href="/mina-sidor" onClick={close} className="block rounded-md px-3 py-3 text-lg font-medium hover:bg-mist">
                   Mina sidor
                 </Link>
               </li>

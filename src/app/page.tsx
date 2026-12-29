@@ -1,129 +1,133 @@
 import Link from 'next/link';
 import { ProductImage } from '@/components/ProductImage';
 import { ProductGrid } from '@/components/product/ProductCard';
-import { CATEGORIES, fromPrice, getProduct, PRODUCTS, roastLabel } from '@/lib/catalog';
+import { RoastSun } from '@/components/product/RoastSun';
+import { fromPrice, getProduct, PRODUCTS, ROASTS } from '@/lib/catalog';
 import { formatPrice } from '@/lib/money';
 
 // Startsidan bygger bara på katalogen, så den förrenderas helt vid bygget.
 
-const bestsellers = [...PRODUCTS].sort((a, b) => b.popularity - a.popularity).slice(0, 4);
-const newest = [...PRODUCTS].sort((a, b) => b.addedAt.localeCompare(a.addedAt)).slice(0, 4);
 const featured = getProduct('huehuetenango-la-esperanza')!;
-/** Allt kaffe som rostas just nu, som på tavlan i rosteriet. */
-const roastList = PRODUCTS.filter((p) => p.roast).sort((a, b) => a.name.localeCompare(b.name, 'sv'));
+const equipment = PRODUCTS.filter((p) => p.category === 'utrustning');
 
-function SectionHead({ id, title, href, linkText }: { id: string; title: string; href?: string; linkText?: string }) {
-  return (
-    <div className="flex items-baseline justify-between gap-4 border-t-2 border-espresso pt-3">
-      <h2 id={id} className="text-3xl uppercase sm:text-4xl">
-        {title}
-      </h2>
-      {href && (
-        <Link href={href} className="font-mono text-sm underline underline-offset-4 hover:text-accent">
-          {linkText}
-        </Link>
-      )}
-    </div>
-  );
-}
+const ROAST_NOTES = {
+  ljus: 'Frukt, bär och blommor. Bäst som bryggkaffe.',
+  mellan: 'Sött och runt. Passar de flesta bryggare.',
+  mork: 'Choklad och kryddor. Tål mjölk.',
+};
+
+const WEEK = [
+  { day: 'Måndag', text: 'Sista dagen att beställa till veckans rostning.' },
+  { day: 'Tisdag', text: 'Vi rostar.' },
+  { day: 'Onsdag', text: 'Påsarna packas och skickas.' },
+  { day: 'Fredag', text: 'Kaffet finns hos ditt ombud.' },
+];
 
 export default function Home() {
   return (
     <>
-      <section className="container-page grid gap-12 pt-12 pb-16 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:pt-16">
-        <div>
-          <p className="eyebrow">Rosteri i Göteborg</p>
-          <h1 className="mt-4 text-6xl leading-[0.98] uppercase sm:text-7xl xl:text-8xl">
-            Rostat på tisdag. Hemma hos dig på fredag.
+      <section className="relative isolate overflow-hidden bg-sky">
+        {/* Två bilder med olika beskärning. Rubriken ligger på den tomma ytan i båda. */}
+        <picture>
+          <source media="(min-width: 768px)" srcSet="/bilder/hero-1200.webp 1200w, /bilder/hero-2400.webp 2400w" sizes="100vw" width={2400} height={1160} />
+          <img
+            src="/bilder/hero-mobil-1000.webp"
+            alt="Kaffepåsar i starka färger med en soluppgång på varje, i lågt morgonljus."
+            width={1000}
+            height={1560}
+            fetchPriority="high"
+            className="h-[34rem] w-full object-cover object-bottom md:h-[min(46vw,52rem)] md:object-[50%_85%]"
+          />
+        </picture>
+        <div className="container-page absolute inset-x-0 top-0 pt-9 md:top-1/2 md:-translate-y-1/2 md:pt-0">
+          <h1 className="max-w-[9.5em] text-[2.6rem] leading-[1.02] md:text-[clamp(2.1rem,4.3vw,4rem)]">
+            Rostat på tisdag, hemma på fredag.
           </h1>
-          <p className="mt-6 max-w-md text-lg text-roast">
-            Vi rostar runt 60 kilo i veckan, i små satser på en gammal Giesen. Kaffet köper vi direkt från ett tiotal
-            gårdar, de flesta har vi handlat med i flera år.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-5">
-            <Link href="/produkter?kategori=kaffe" className="btn-primary">
-              Handla kaffe
-            </Link>
-            <Link href="/produkter?kategori=espresso" className="text-sm font-semibold underline underline-offset-4 hover:text-accent">
-              Eller espresso
+          <div className="mt-6 md:mt-8">
+            <Link href="#kaffe" className="btn-primary px-6">
+              Välj ditt kaffe
             </Link>
           </div>
         </div>
+      </section>
 
-        <div aria-labelledby="roastlist-title">
-          <div className="flex items-baseline justify-between border-b-2 border-espresso pb-2">
-            <h2 id="roastlist-title" className="text-2xl uppercase">
-              Rostlistan
-            </h2>
-            <p className="font-mono text-xs text-muted">{roastList.length} sorter just nu</p>
-          </div>
-          <ul>
-            {roastList.map((p) => (
-              <li key={p.slug} className="border-b border-line">
-                <Link
-                  href={`/produkt/${p.slug}`}
-                  className="group grid grid-cols-[1fr_auto] items-baseline gap-x-4 py-2.5 hover:bg-paper sm:grid-cols-[1fr_auto_auto]"
-                >
-                  <span className="font-semibold group-hover:underline">{p.name}</span>
-                  <span className="hidden whitespace-nowrap font-mono text-xs text-muted sm:block">
-                    {[p.origin, p.roast && roastLabel(p.roast)].filter(Boolean).join(' · ')}
-                  </span>
-                  <span className="font-mono text-sm">{formatPrice(fromPrice(p))}</span>
-                </Link>
+      <section id="kaffe" className="container-page scroll-mt-20 py-16 lg:py-24" aria-labelledby="coffee-title">
+        <h2 id="coffee-title" className="max-w-2xl text-3xl sm:text-4xl">
+          Ju högre sol på påsen, desto ljusare rost
+        </h2>
+        <div className="mt-10 space-y-14 lg:mt-14">
+          {ROASTS.map((roast) => (
+            <section key={roast.id} aria-labelledby={`rost-${roast.id}`} className="grid gap-5 lg:grid-cols-[17rem_1fr] lg:gap-12">
+              <div className="flex items-start gap-4 lg:block">
+                <RoastSun roast={roast.id} className="h-14 w-[4.4rem] lg:h-24 lg:w-[7.5rem]" />
+                <div className="lg:mt-4">
+                  <h3 id={`rost-${roast.id}`} className="text-xl">
+                    {roast.label}
+                  </h3>
+                  <p className="mt-1 max-w-60 text-sm text-muted">{ROAST_NOTES[roast.id]}</p>
+                </div>
+              </div>
+              <ul>
+                {PRODUCTS.filter((p) => p.roast === roast.id).map((p) => (
+                  <li key={p.slug} className="border-t border-line last:border-b">
+                    <Link href={`/produkt/${p.slug}`} className="group flex items-center gap-4 py-2.5 sm:gap-6">
+                      <ProductImage product={p} decorative sizes="80px" className="size-16 rounded-md sm:size-20" />
+                      <span className="min-w-0 flex-1 sm:grid sm:grid-cols-2 sm:items-center sm:gap-6">
+                        <span className="block font-semibold group-hover:underline sm:text-lg">{p.name}</span>
+                        <span className="block text-sm text-muted">{p.notes!.join(', ')}</span>
+                      </span>
+                      <span className="text-right whitespace-nowrap">{formatPrice(fromPrice(p))}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </section>
+
+      <section className="bg-accent text-white" aria-labelledby="week-title">
+        <div className="container-page grid gap-10 py-14 lg:grid-cols-[17rem_1fr] lg:gap-12 lg:py-20">
+          <h2 id="week-title" className="text-3xl">
+            Så går veckan till
+          </h2>
+          <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {WEEK.map(({ day, text }) => (
+              <li key={day}>
+                <h3 className="text-lg text-sun">{day}</h3>
+                <p className="mt-1 max-w-56">{text}</p>
               </li>
             ))}
-          </ul>
+          </ol>
         </div>
       </section>
 
-      <section className="container-page py-10" aria-labelledby="bestsellers-title">
-        <SectionHead id="bestsellers-title" title="Mest sålda" href="/produkter" linkText="Hela sortimentet" />
-        <div className="mt-8">
-          <ProductGrid products={bestsellers} />
+      <section className="container-page grid items-center gap-8 py-16 md:grid-cols-2 lg:gap-16 lg:py-24" aria-labelledby="featured-title">
+        <ProductImage product={featured} decorative sizes="(min-width: 768px) 50vw, 100vw" className="aspect-square w-full rounded-lg" />
+        <div>
+          <h2 id="featured-title" className="text-3xl sm:text-4xl lg:text-5xl">
+            Månadens kaffe är {featured.name}
+          </h2>
+          <p className="mt-5 max-w-md text-lg text-muted">
+            Familjen Villatoro odlar på 1 750 meters höjd i Guatemalas högland. Det svala klimatet gör att bären mognar
+            långsamt. I koppen blir det persika och honung.
+          </p>
+          <Link href={`/produkt/${featured.slug}`} className="btn-primary mt-8">
+            Till kaffet, {formatPrice(fromPrice(featured))}
+          </Link>
         </div>
       </section>
 
-      <section className="container-page py-14" aria-labelledby="featured-title">
-        <div className="grid grid-cols-1 border-2 border-espresso md:grid-cols-2">
-          <ProductImage product={featured} view="beans" decorative className="aspect-[4/3] h-full w-full md:aspect-auto" />
-          <div className="flex flex-col justify-center bg-paper p-8 sm:p-12 md:border-l-2 md:border-espresso">
-            <p className="eyebrow">Månadens kaffe</p>
-            <h2 id="featured-title" className="mt-3 text-4xl break-words uppercase sm:text-5xl">
-              {featured.name}
-            </h2>
-            <p className="mt-4 text-roast">
-              Familjen Villatoro odlar på 1 750 meters höjd i Guatemalas högland. Det svala klimatet gör att bären mognar
-              långsamt. I koppen blir det persika och honung.
-            </p>
-            <p className="mt-4 font-mono text-sm text-muted">{featured.notes!.join(' / ')}</p>
-            <Link href={`/produkt/${featured.slug}`} className="btn-primary mt-8 self-start">
-              Till kaffet
-            </Link>
-          </div>
+      <section className="container-page pb-8" aria-labelledby="equipment-title">
+        <div className="mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+          <h2 id="equipment-title" className="text-3xl">
+            Till bryggningen
+          </h2>
+          <Link href="/produkter?kategori=tillbehor" className="font-medium text-accent underline underline-offset-4">
+            Filter, muggar och vågar
+          </Link>
         </div>
-      </section>
-
-      <section className="container-page py-10" aria-labelledby="new-title">
-        <SectionHead id="new-title" title="Nytt" href="/produkter?sort=nyheter" linkText="Alla nyheter" />
-        <div className="mt-8">
-          <ProductGrid products={newest} />
-        </div>
-      </section>
-
-      <section className="container-page py-10" aria-labelledby="categories-title">
-        <SectionHead id="categories-title" title="Sortimentet" />
-        <ul className="mt-6 grid border-t border-l border-line sm:grid-cols-2 lg:grid-cols-4">
-          {CATEGORIES.map((c) => (
-            <li key={c.id} className="border-r border-b border-line">
-              <Link href={`/produkter?kategori=${c.id}`} className="group block h-full p-5 hover:bg-paper">
-                <span className="block text-xl font-extrabold uppercase [font-stretch:78%] group-hover:underline">
-                  {c.label} →
-                </span>
-                <span className="mt-1 block text-sm text-muted">{c.description}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <ProductGrid products={equipment} />
       </section>
     </>
   );

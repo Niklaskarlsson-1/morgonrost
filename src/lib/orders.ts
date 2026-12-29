@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { priceCart, SHIPPING_METHODS } from './cart';
 import { PAYMENT_METHODS, type CheckoutInput } from './checkout';
+import { REFILL_AFTER_MS, startQuantity } from './stock-levels';
 
 export class OutOfStockError extends Error {
   constructor(public readonly names: string[]) {
@@ -12,6 +13,19 @@ export class OutOfStockError extends Error {
 export class EmptyCartError extends Error {
   constructor() {
     super('Varukorgen är tom.');
+  }
+}
+
+/**
+ * Demobutiken får aldrig leveranser, så en artikel som ingen har köpt på ett dygn fylls på
+ * till startsaldot. Villkoren ligger i själva uppdateringen, så ett köp som görs samtidigt
+ * skrivs inte över.
+ */
+export async function refillStock(db: PrismaClient, skus: string[], now = Date.now()) {
+  const updatedAt = { lt: new Date(now - REFILL_AFTER_MS) };
+  for (const sku of skus) {
+    const quantity = startQuantity(sku);
+    await db.stock.updateMany({ where: { sku, updatedAt, quantity: { lt: quantity } }, data: { quantity } });
   }
 }
 
@@ -33,12 +47,19 @@ export async function createOrder(db: PrismaClient, input: CheckoutInput, userId
     perSku.set(l.sku, entry);
   }
 
+  // Alla ordrar låser artiklarna i samma ordning. Annars kan två köp vänta på varandra (deadlock).
+  const wanted = [...perSku].sort(([a], [b]) => (a < b ? -1 : 1));
+  await refillStock(
+    db,
+    wanted.map(([sku]) => sku)
+  );
+
   const publicToken = randomBytes(18).toString('base64url');
   const vat = totals.vat.reduce((sum, v) => sum + v.amount, 0);
 
   return db.$transaction(async (tx: Prisma.TransactionClient) => {
     const missing: string[] = [];
-    for (const [sku, { qty, name }] of perSku) {
+    for (const [sku, { qty, name }] of wanted) {
       const { count } = await tx.stock.updateMany({
         where: { sku, quantity: { gte: qty } },
         data: { quantity: { decrement: qty } },

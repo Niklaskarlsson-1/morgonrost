@@ -8,7 +8,7 @@ export function formatPrice(ore: number): string {
   return ore % 100 === 0 ? whole.format(ore / 100) : exact.format(ore / 100);
 }
 
-/** Momsen som ingår i ett pris inklusive moms. 112 kr med 12 % moms innehåller 12 kr moms. */
+/** Momsen som ingår i ett pris inklusive moms. 106 kr med 6 % moms innehåller 6 kr moms. */
 export function vatIncluded(gross: number, rate: number): number {
   return Math.round((gross * rate) / (100 + rate));
 }

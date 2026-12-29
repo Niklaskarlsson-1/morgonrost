@@ -12,18 +12,18 @@ export function FreeShippingBar({ left }: { left: number }) {
             Handla för <strong>{formatPrice(left)}</strong> till för fri frakt till ombud.
           </>
         ) : (
-          <strong className="text-leaf">Du har fri frakt till ombud!</strong>
+          <strong className="text-leaf">Du har fri frakt till ombud.</strong>
         )}
       </p>
       <div
-        className="mt-2 h-2 overflow-hidden rounded-[2px] bg-sand"
+        className="mt-2 h-2 overflow-hidden rounded-md bg-mist"
         role="progressbar"
         aria-label="Kvar till fri frakt"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={progress}
       >
-        <div className="h-full rounded-[2px] bg-leaf transition-[width] duration-500" style={{ width: `${progress}%` }} />
+        <div className="h-full rounded-md bg-leaf transition-[width] duration-500" style={{ width: `${progress}%` }} />
       </div>
     </div>
   );

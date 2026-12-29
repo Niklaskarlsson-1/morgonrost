@@ -31,22 +31,21 @@ const COLUMNS = [
 
 export function SiteFooter() {
   return (
-    <footer className="no-print mt-24 bg-espresso text-cream">
-      <div className="container-page grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]">
-        <div>
-          <p className="font-display text-3xl font-extrabold uppercase [font-stretch:75%]">Morgonrost</p>
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-cream/75">
-            Rosteri i Gamlestaden, Göteborg. En Giesen på 15 kilo, två personer och en hylla med säckar från
-            gårdar vi har besökt.
+    <footer className="no-print mt-24 bg-ink text-white">
+      <div className="container-page grid grid-cols-2 gap-x-6 gap-y-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+        <div className="max-md:col-span-2">
+          <p className="text-2xl font-extrabold tracking-tight [font-stretch:112%]">Morgonrost</p>
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/75">
+            Ett påhittat rosteri i Gamlestaden, Göteborg.
           </p>
         </div>
         {COLUMNS.map((col) => (
           <nav key={col.title} aria-label={col.title}>
-            <h2 className="font-mono text-xs font-medium tracking-wide text-cream/60 uppercase [font-stretch:100%]">{col.title}</h2>
+            <h2 className="text-base text-white">{col.title}</h2>
             <ul className="mt-4 space-y-2.5">
               {col.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-sm text-cream/75 hover:text-cream hover:underline">
+                  <Link href={l.href} className="text-sm text-white/75 hover:text-white hover:underline">
                     {l.label}
                   </Link>
                 </li>
@@ -55,8 +54,8 @@ export function SiteFooter() {
           </nav>
         ))}
       </div>
-      <div className="border-t border-cream/15">
-        <p className="container-page py-5 text-xs text-cream/65">
+      <div className="border-t border-white/15">
+        <p className="container-page py-5 text-xs text-white/65">
           Morgonrost är ett portfolioprojekt. Butiken finns inte på riktigt och inga varor skickas.
         </p>
       </div>
