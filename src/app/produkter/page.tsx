@@ -200,7 +200,7 @@ function ActiveFilters({ f }: { f: Filters }) {
         </li>
       ))}
       <li>
-        <Link href="/produkter" className="ml-1 text-sm font-medium text-accent hover:underline" scroll={false}>
+        <Link href="/produkter" className="ml-1 text-sm font-medium text-link hover:underline" scroll={false}>
           Rensa alla
         </Link>
       </li>

@@ -87,7 +87,7 @@ export function CheckoutForm({ defaults }: { defaults: { email?: string; name?: 
 
       <div className="space-y-10">
         {state.message && (
-          <div ref={summaryRef} tabIndex={-1} role="alert" className="rounded-md border-2 border-alert bg-[#fdf1ef] p-5">
+          <div ref={summaryRef} tabIndex={-1} role="alert" className="rounded-md border-2 border-alert bg-alert-tint p-5">
             <p className="font-semibold text-alert">{state.message}</p>
             {errorList.length > 0 && (
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
@@ -172,7 +172,7 @@ export function CheckoutForm({ defaults }: { defaults: { email?: string; name?: 
               <li key={l.key} className="flex gap-3">
                 <span className="relative shrink-0">
                   <ProductImage product={l.product} decorative className="size-14 rounded-md" />
-                  <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-ink text-[11px] font-bold text-white">
+                  <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-ink text-[11px] font-bold text-surface">
                     {l.qty}
                   </span>
                 </span>
@@ -319,7 +319,7 @@ function RadioCard({
   ...input
 }: { title: string; description: string; aside?: ReactNode } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <label className="flex cursor-pointer items-center gap-4 rounded-md border border-line bg-white px-5 py-4 transition hover:border-ink has-[:checked]:border-ink has-[:checked]:ring-1 has-[:checked]:ring-ink">
+    <label className="flex cursor-pointer items-center gap-4 rounded-md border border-line bg-surface px-5 py-4 transition hover:border-ink has-[:checked]:border-ink has-[:checked]:ring-1 has-[:checked]:ring-ink">
       <input type="radio" className="size-4 accent-ink" {...input} />
       <span className="flex-1">
         <span className="block font-semibold">{title}</span>

@@ -18,6 +18,7 @@ En webbutik för ett påhittat kafferosteri, byggd som portfolioprojekt. Fokus l
 - Produktlista med filter för kategori, rostgrad, ursprung, pris och rea, med sortering och sidor. Filtren ligger i URL:en, så en filtrerad lista går att dela och bakåtknappen fungerar. Varje filter visar hur många träffar det ger.
 - Sökning med förslag medan man skriver. Den tål accenter och stora bokstäver och går att styra med tangentbordet.
 - Produktsidor med bildgalleri, val av storlek och malning, lagerstatus ("Bara 3 kvar"), recensioner och liknande produkter.
+- Ljust och mörkt läge. Sidan följer datorns inställning, och en knapp i sidhuvudet byter.
 - Varukorg som sparas i webbläsaren och hålls i synk mellan flikar. När man lägger till något öppnas en panel som visar hur mycket som saknas till fri frakt.
 
 **Kassa och order**

@@ -1,9 +1,10 @@
-import type { Metadata, Viewport } from 'next';
+import type { Metadata } from 'next';
 import { Archivo } from 'next/font/google';
 import { CartDrawerProvider } from '@/components/cart/CartDrawer';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SITE_URL } from '@/lib/site';
+import { THEME_SCRIPT } from '@/lib/theme';
 import './globals.css';
 
 const archivo = Archivo({ variable: '--font-archivo', subsets: ['latin'], display: 'swap', axes: ['wdth'] });
@@ -16,17 +17,16 @@ export const metadata: Metadata = {
   openGraph: { siteName: 'Morgonrost', locale: 'sv_SE', type: 'website' },
 };
 
-export const viewport: Viewport = {
-  themeColor: '#ffffff',
-};
-
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="sv" className={`${archivo.variable} antialiased`}>
+    <html lang="sv" className={`${archivo.variable} antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-screen flex-col">
         <a
           href="#main"
-          className="sr-only-focusable fixed top-2 left-2 z-50 rounded-md bg-ink px-4 py-2 text-sm font-semibold text-white"
+          className="sr-only-focusable fixed top-2 left-2 z-50 rounded-md bg-ink px-4 py-2 text-sm font-semibold text-surface"
         >
           Hoppa till innehållet
         </a>

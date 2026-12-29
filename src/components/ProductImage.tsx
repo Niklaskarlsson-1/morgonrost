@@ -31,7 +31,7 @@ export function ProductImage({
       sizes={sizes}
       loading={eager ? 'eager' : 'lazy'}
       fetchPriority={eager ? 'high' : undefined}
-      className={`bg-mist object-cover ${className}`}
+      className={`bg-mist object-cover dark:brightness-90 ${className}`}
     />
   );
 }

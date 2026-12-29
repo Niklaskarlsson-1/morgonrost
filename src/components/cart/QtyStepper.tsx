@@ -4,7 +4,7 @@ import { MAX_QTY } from '@/lib/cart';
 
 export function QtyStepper({ qty, onChange, label }: { qty: number; onChange: (qty: number) => void; label: string }) {
   return (
-    <div className="inline-flex items-center rounded-md border border-line bg-white" role="group" aria-label={`Antal ${label}`}>
+    <div className="inline-flex items-center rounded-md border border-line bg-surface" role="group" aria-label={`Antal ${label}`}>
       <button
         type="button"
         className="grid size-9 place-items-center rounded-md hover:bg-mist"

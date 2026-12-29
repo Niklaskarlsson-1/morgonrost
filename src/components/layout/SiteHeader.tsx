@@ -5,10 +5,11 @@ import { CartButton } from './CartButton';
 import { MobileNav } from './MobileNav';
 import { NAV_LINKS } from './nav';
 import { SearchBox } from './SearchBox';
+import { ThemeToggle } from './ThemeToggle';
 
 export function SiteHeader() {
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-line bg-white">
+    <header className="no-print sticky top-0 z-30 border-b border-line bg-surface">
       <div className="container-page flex h-16 items-center gap-3 lg:h-[72px] lg:gap-6">
         <MobileNav />
         <Link href="/" className="text-xl font-extrabold tracking-tight [font-stretch:112%] sm:text-2xl">
@@ -27,6 +28,7 @@ export function SiteHeader() {
         </nav>
         <SearchBox className="ml-auto hidden w-full max-w-xs md:block xl:max-w-sm" />
         <div className="ml-auto flex items-center gap-1 md:ml-0">
+          <ThemeToggle />
           <Suspense fallback={<AccountLinkView signedIn={false} />}>
             <AccountLink />
           </Suspense>

@@ -27,25 +27,16 @@ const WEEK = [
 export default function Home() {
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-sky">
-        {/* Två bilder med olika beskärning. Rubriken ligger på den tomma ytan i båda. */}
-        <picture>
-          <source media="(min-width: 768px)" srcSet={`${imageUrl('hero', 1200)} 1200w, ${imageUrl('hero', 2400)} 2400w`} sizes="100vw" width={2400} height={1160} />
-          <img
-            src={imageUrl('hero-mobil', 1000)}
-            alt="Kaffepåsar i starka färger med en soluppgång på varje, i lågt morgonljus."
-            width={1000}
-            height={1560}
-            fetchPriority="high"
-            className="h-[34rem] w-full object-cover object-bottom md:h-[min(46vw,52rem)] md:object-[50%_85%]"
-          />
-        </picture>
+      <section className="relative isolate overflow-hidden bg-sky dark:bg-dusk">
+        {/* Dag i ljust läge och kväll i mörkt. */}
+        <HeroImage version="" className="dark:hidden" alt="Kaffepåsar i starka färger med en soluppgång på varje, i lågt morgonljus." />
+        <HeroImage version="-kvall" className="hidden dark:block" alt="Kaffepåsar i starka färger med en soluppgång på varje, i varmt kvällsljus." />
         <div className="container-page absolute inset-x-0 top-0 pt-9 md:top-1/2 md:-translate-y-1/2 md:pt-0">
           <h1 className="max-w-[9.5em] text-[2.6rem] leading-[1.02] md:text-[clamp(2.1rem,4.3vw,4rem)]">
             Rostat på tisdag, hemma på fredag.
           </h1>
           <div className="mt-6 md:mt-8">
-            <Link href="#kaffe" className="btn-primary px-6">
+            <Link href="#kaffe" className="btn-primary px-6 focus-visible:outline-night dark:bg-white dark:text-night dark:hover:bg-sky dark:focus-visible:outline-white">
               Välj ditt kaffe
             </Link>
           </div>
@@ -87,7 +78,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="bg-accent text-white" aria-labelledby="week-title">
+      <section className="bg-dusk text-white" aria-labelledby="week-title">
         <div className="container-page grid gap-10 py-14 lg:grid-cols-[17rem_1fr] lg:gap-12 lg:py-20">
           <h2 id="week-title" className="text-3xl">
             Så går veckan till
@@ -124,12 +115,34 @@ export default function Home() {
           <h2 id="equipment-title" className="text-3xl">
             Till bryggningen
           </h2>
-          <Link href="/produkter?kategori=tillbehor" className="font-medium text-accent underline underline-offset-4">
+          <Link href="/produkter?kategori=tillbehor" className="font-medium text-link underline underline-offset-4">
             Filter, muggar och vågar
           </Link>
         </div>
         <ProductGrid products={equipment} />
       </section>
     </>
+  );
+}
+
+/**
+ * Dator och mobil får olika beskärning. Rubriken ligger på den tomma ytan i båda.
+ * Med loading="lazy" hämtar webbläsaren bara den version som syns, inte den som CSS döljer.
+ */
+function HeroImage({ version, className, alt }: { version: '' | '-kvall'; className: string; alt: string }) {
+  const wide = `hero${version}`;
+  return (
+    <picture className={className}>
+      <source media="(min-width: 768px)" srcSet={`${imageUrl(wide, 1200)} 1200w, ${imageUrl(wide, 2400)} 2400w`} sizes="100vw" width={2400} height={1160} />
+      <img
+        src={imageUrl(`hero-mobil${version}`, 1000)}
+        alt={alt}
+        width={1000}
+        height={1560}
+        loading="lazy"
+        fetchPriority="high"
+        className="h-[34rem] w-full object-cover object-bottom md:h-[min(46vw,52rem)] md:object-[50%_85%]"
+      />
+    </picture>
   );
 }

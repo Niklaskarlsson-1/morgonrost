@@ -66,7 +66,7 @@ export function SearchBox({ className = '', autoFocus = false, onNavigate }: { c
         autoFocus={autoFocus}
         enterKeyHint="search"
         placeholder="Sök kaffe, ursprung eller smak…"
-        className="w-full rounded-md border border-line bg-white py-2.5 pr-4 pl-10 text-sm placeholder:text-muted/80 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/15"
+        className="w-full rounded-md border border-line bg-surface py-2.5 pr-4 pl-10 text-sm placeholder:text-muted/80 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/15"
         value={q}
         onChange={(e) => {
           setQ(e.target.value);
@@ -90,7 +90,7 @@ export function SearchBox({ className = '', autoFocus = false, onNavigate }: { c
         }}
       />
       {showList && (
-        <div className="absolute top-full right-0 left-0 z-40 mt-2 overflow-hidden rounded-md border border-line bg-white shadow-[var(--shadow-pop)] animate-rise">
+        <div className="absolute top-full right-0 left-0 z-40 mt-2 overflow-hidden rounded-md border border-line bg-surface shadow-[var(--shadow-pop)] animate-rise">
           {results.length > 0 ? (
             <ul id={listId} role="listbox" aria-label="Sökförslag">
               {results.map((p, i) => (
@@ -120,7 +120,7 @@ export function SearchBox({ className = '', autoFocus = false, onNavigate }: { c
           )}
           <Link
             href={`/produkter?q=${encodeURIComponent(q.trim())}`}
-            className="block border-t border-line px-4 py-2.5 text-sm font-medium text-accent hover:bg-mist/60"
+            className="block border-t border-line px-4 py-2.5 text-sm font-medium text-link hover:bg-mist/60"
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
               setOpen(false);

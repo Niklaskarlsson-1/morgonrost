@@ -31,7 +31,7 @@ export default function CustomerServicePage() {
           <ul className="flex flex-wrap gap-2 lg:flex-col lg:gap-1">
             {SECTIONS.map((s) => (
               <li key={s.id}>
-                <a href={`#${s.id}`} className="block py-1.5 pr-3 font-medium text-accent hover:underline">
+                <a href={`#${s.id}`} className="block py-1.5 pr-3 font-medium text-link hover:underline">
                   {s.label}
                 </a>
               </li>

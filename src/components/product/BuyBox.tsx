@@ -137,7 +137,7 @@ export function BuyBox({ product, children }: { product: Product; children: Reac
       <StockContext value={onStock}>{children}</StockContext>
 
       <div className="flex gap-3">
-        <div className="flex items-center rounded-md border border-line bg-white">
+        <div className="flex items-center rounded-md border border-line bg-surface">
           <button
             type="button"
             className="grid size-11 place-items-center rounded-md text-lg hover:bg-mist disabled:opacity-40"
@@ -205,7 +205,7 @@ function OptionGroup({
           return (
             <label
               key={o.id}
-              className="relative cursor-pointer rounded-md border border-line bg-white px-4 py-2.5 text-sm font-medium transition hover:border-ink has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-white has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+              className="relative cursor-pointer rounded-md border border-line bg-surface px-4 py-2.5 text-sm font-medium transition hover:border-ink has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-surface has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
             >
               <input
                 type="radio"
@@ -232,7 +232,7 @@ function StockStatus({ left }: { left: number | null }) {
       : left === 0
         ? ['bg-alert', 'Slut i lager just nu.']
         : left <= LOW_STOCK
-          ? ['bg-[#c98a1b]', `Bara ${left} kvar i lager.`]
+          ? ['bg-star', `Bara ${left} kvar i lager.`]
           : ['bg-leaf', 'I lager.'];
   return (
     <p className="flex items-center gap-2 text-sm" aria-live="polite">

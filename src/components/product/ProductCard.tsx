@@ -17,7 +17,7 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
         {product.badges && (
           <ul className="absolute top-3 left-3 flex gap-1.5" aria-label="Märkning">
             {product.badges.map((b) => (
-              <li key={b} className={`rounded-sm px-2 py-0.5 text-xs font-semibold text-white ${b === 'rea' ? 'bg-alert' : 'bg-ink'}`}>
+              <li key={b} className={`rounded-sm px-2 py-0.5 text-xs font-semibold ${b === 'rea' ? 'bg-sale text-white' : 'bg-ink text-surface'}`}>
                 {BADGE_LABELS[b]}
               </li>
             ))}

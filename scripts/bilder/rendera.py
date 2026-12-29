@@ -440,7 +440,7 @@ def drop_beans(roast, count, area, seed=1, frames=70):
 # --- Scen -------------------------------------------------------------------
 
 
-def reset(floor_color=(0.80, 0.81, 0.82), sun=3.4, sun_rot=(52, 0, -48), sun_size=6, fill=0.62):
+def reset(floor_color=(0.80, 0.81, 0.82), sun=3.4, sun_rot=(52, 0, -48), sun_size=6, fill=0.62, sun_color=(1, 0.93, 0.83)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     BEAN_MESHES.clear()
     sc = bpy.context.scene
@@ -465,7 +465,7 @@ def reset(floor_color=(0.80, 0.81, 0.82), sun=3.4, sun_rot=(52, 0, -48), sun_siz
     bg.inputs["Strength"].default_value = fill
 
     light = bpy.data.lights.new("sol", "SUN")
-    light.energy, light.angle, light.color = sun, math.radians(sun_size), (1, 0.93, 0.83)
+    light.energy, light.angle, light.color = sun, math.radians(sun_size), sun_color
     o = bpy.data.objects.new("sol", light)
     o.rotation_euler = [math.radians(a) for a in sun_rot]
     bpy.context.collection.objects.link(o)
@@ -520,9 +520,12 @@ def shot_beans(roast):
     render(f"bonor-{roast}")
 
 
-def shot_hero(name, size, bags, cam, target, lens):
+def shot_hero(name, size, bags, cam, target, lens, evening=False):
     """Startsidans bild: påsar i lågt morgonljus, med plats för rubriken i bilden."""
-    reset(floor_color=(0.47, 0.68, 0.87), sun_rot=(64, 0, -52), sun=4.6, sun_size=2, fill=0.55)
+    if evening:  # det mörka läget: låg, varm sol mot mörkblått
+        reset(floor_color=(0.05, 0.1, 0.21), sun_rot=(68, 0, -52), sun=4.2, sun_size=3, fill=0.42, sun_color=(1, 0.78, 0.55))
+    else:
+        reset(floor_color=(0.47, 0.68, 0.87), sun_rot=(64, 0, -52), sun=4.6, sun_size=2, fill=0.55)
     for i, (slug, x, y, rot) in enumerate(bags):
         bag(slug, (x, y, 0), rot, seed=i * 7 + 3)
     rng = random.Random(8)
@@ -727,6 +730,8 @@ SHOTS |= {f"bonor-{r}": (lambda r=r: shot_beans(r)) for r in BEAN_COLOR}
 SHOTS |= {f"{s}-front": (lambda s=s: shot_equipment(s)) for s in EQUIPMENT}
 SHOTS["hero"] = lambda: shot_hero("hero", (2400, 1160), HERO, (0, -11, 1.9), (0, 0, 1.12), 66)
 SHOTS["hero-mobil"] = lambda: shot_hero("hero-mobil", (1000, 1560), HERO_MOBILE, (0, -11, 1.9), (0, 0, 1.72), 80)
+SHOTS["hero-kvall"] = lambda: shot_hero("hero-kvall", (2400, 1160), HERO, (0, -11, 1.9), (0, 0, 1.12), 66, evening=True)
+SHOTS["hero-mobil-kvall"] = lambda: shot_hero("hero-mobil-kvall", (1000, 1560), HERO_MOBILE, (0, -11, 1.9), (0, 0, 1.72), 80, evening=True)
 
 for name, shoot in SHOTS.items():
     if not ONLY or name in ONLY:

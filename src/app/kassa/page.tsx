@@ -14,7 +14,7 @@ export default function CheckoutPage() {
     <div className="container-page py-10">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-4xl">Kassa</h1>
-        <Link href="/varukorg" className="text-sm font-medium text-accent hover:underline">
+        <Link href="/varukorg" className="text-sm font-medium text-link hover:underline">
           ← Tillbaka till varukorgen
         </Link>
       </div>

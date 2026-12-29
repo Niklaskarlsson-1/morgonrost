@@ -11,7 +11,7 @@ if (!dir) throw new Error('Ange mappen med renderingar.');
 const out = 'public/bilder';
 mkdirSync(out, { recursive: true });
 
-const WIDTHS: Record<string, number[]> = { hero: [1200, 2400], 'hero-mobil': [1000] };
+const WIDTHS: Record<string, number[]> = { hero: [1200, 2400], 'hero-mobil': [1000], 'hero-kvall': [1200, 2400], 'hero-mobil-kvall': [1000] };
 const PRODUCT_WIDTHS = [160, 480, 960];
 const GRAIN = 3;
 

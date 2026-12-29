@@ -39,7 +39,7 @@ export function CartDrawerProvider({ children }: { children: ReactNode }) {
       <dialog
         ref={dialog}
         aria-labelledby="drawer-title"
-        className="no-print fixed inset-y-0 right-0 left-auto m-0 h-full max-h-none w-full max-w-md bg-white p-0 text-ink shadow-[var(--shadow-pop)] backdrop:bg-ink/40 backdrop:animate-fade-in open:animate-slide-in"
+        className="no-print fixed inset-y-0 right-0 left-auto m-0 h-full max-h-none w-full max-w-md bg-surface p-0 text-ink shadow-[var(--shadow-pop)] backdrop:bg-black/50 backdrop:animate-fade-in open:animate-slide-in"
         onClick={(e) => {
           // Klick på bakgrunden (utanför panelen) stänger den.
           if (e.target === dialog.current) dialog.current.close();
@@ -116,7 +116,7 @@ function CheckIcon() {
   return (
     <svg viewBox="0 0 24 24" className="size-6 text-leaf" aria-hidden>
       <circle cx="12" cy="12" r="11" fill="currentColor" />
-      <path d="m7 12.5 3.2 3.2L17 9" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="m7 12.5 3.2 3.2L17 9" stroke="var(--color-surface)" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

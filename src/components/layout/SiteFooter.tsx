@@ -31,7 +31,7 @@ const COLUMNS = [
 
 export function SiteFooter() {
   return (
-    <footer className="no-print mt-24 bg-ink text-white">
+    <footer className="no-print mt-24 bg-footer text-white [&_a:focus-visible]:outline-sky">
       <div className="container-page grid grid-cols-2 gap-x-6 gap-y-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div className="max-md:col-span-2">
           <p className="text-2xl font-extrabold tracking-tight [font-stretch:112%]">Morgonrost</p>

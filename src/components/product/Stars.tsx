@@ -2,7 +2,7 @@
 export function Stars({ rating, className = 'size-4' }: { rating: number; className?: string }) {
   const label = `Betyg ${rating.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} av 5`;
   return (
-    <span className="inline-flex text-[#c98a1b]" role="img" aria-label={label}>
+    <span className="inline-flex text-star" role="img" aria-label={label}>
       {[0, 1, 2, 3, 4].map((i) => {
         const fill = Math.max(0, Math.min(1, rating - i));
         return (
@@ -10,7 +10,7 @@ export function Stars({ rating, className = 'size-4' }: { rating: number; classN
             <defs>
               <linearGradient id={`star-${i}-${Math.round(fill * 100)}`}>
                 <stop offset={fill} stopColor="currentColor" />
-                <stop offset={fill} stopColor="#e2d6c6" />
+                <stop offset={fill} stopColor="var(--color-star-empty)" />
               </linearGradient>
             </defs>
             <path

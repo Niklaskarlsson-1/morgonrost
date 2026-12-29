@@ -27,7 +27,7 @@ export function MobileNav() {
       <dialog
         ref={dialog}
         aria-label="Meny"
-        className="fixed inset-y-0 left-0 m-0 h-full max-h-none w-[85%] max-w-sm bg-white p-0 text-ink backdrop:bg-ink/40"
+        className="fixed inset-y-0 left-0 m-0 h-full max-h-none w-[85%] max-w-sm bg-surface p-0 text-ink backdrop:bg-black/50"
         onClick={(e) => {
           if (e.target === dialog.current) close();
         }}

@@ -68,7 +68,7 @@ function useFocusOnMessage(state: AuthState) {
 function FormMessage({ state, ref }: { state: AuthState; ref: React.Ref<HTMLDivElement> }) {
   if (!state.message) return null;
   return (
-    <div ref={ref} tabIndex={-1} role="alert" className="rounded-md border-2 border-alert bg-[#fdf1ef] px-4 py-3 text-sm font-semibold text-alert">
+    <div ref={ref} tabIndex={-1} role="alert" className="rounded-md border-2 border-alert bg-alert-tint px-4 py-3 text-sm font-semibold text-alert">
       {state.message}
     </div>
   );
