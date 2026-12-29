@@ -24,7 +24,7 @@ export function ProductImage({
 }) {
   return (
     <Image
-      src={view === 'beans' ? `/bilder/bonor-${product.roast}` : `/bilder/${product.slug}-${view}`}
+      src={view === 'beans' ? `bonor-${product.roast}` : `${product.slug}-${view}`}
       alt={decorative ? '' : imageLabel(product, view)}
       width={960}
       height={960}

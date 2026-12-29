@@ -170,11 +170,49 @@ def group(objects, loc=(0, 0, 0), rot=0.0):
     return e
 
 
+def bag_material(key):
+    """Matt folie med tryck. Överst går svetsens räfflor, som ett präglat mönster."""
+    m = material(key, rough=0.56, image=os.path.join(PRINT_DIR, key + ".png"), bump=0.10, bump_scale=55)
+    nt = m.node_tree
+    b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    fine = next(n for n in nt.nodes if n.type == "BUMP")
+
+    def math_node(op, a, c=None):
+        n = nt.nodes.new("ShaderNodeMath")
+        n.operation = op
+        for i, x in enumerate((a, c)):
+            if isinstance(x, (int, float)):
+                n.inputs[i].default_value = x
+            elif x is not None:
+                nt.links.new(x, n.inputs[i])
+        return n.outputs[0]
+
+    uv = nt.nodes.new("ShaderNodeUVMap")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(uv.outputs[0], sep.inputs[0])
+    v = sep.outputs["Y"]
+    wave = math_node("SINE", math_node("MULTIPLY", v, 2 * math.pi * 170))
+    inside = math_node("MULTIPLY", math_node("GREATER_THAN", v, SEAL[0]), math_node("LESS_THAN", v, SEAL[1]))
+    ribs = nt.nodes.new("ShaderNodeBump")
+    ribs.inputs["Strength"].default_value, ribs.inputs["Distance"].default_value = 0.55, 0.004
+    nt.links.new(math_node("MULTIPLY", wave, inside), ribs.inputs["Height"])
+    nt.links.new(fine.outputs["Normal"], ribs.inputs["Normal"])
+    nt.links.new(ribs.outputs["Normal"], b.inputs["Normal"])
+    return m
+
+
+# Svetsens läge, som andel av påsens höjd.
+SEAL = (0.925, 0.978)
+
+
 def bag(slug, loc=(0, 0, 0), rot=0.0, seed=None):
-    """En fylld kaffepåse med plan botten, invikta sidor och svetsad överkant. Framsidan pekar mot -y."""
+    """
+    En fylld kaffepåse med plan botten, invikta sidor och svetsad överkant. Framsidan pekar mot -y.
+    Grundformen räknas ut, och vecken kommer från en tygsimulering där påsen fylls inifrån.
+    """
     seed = seed if seed is not None else sum(map(ord, slug))
     off = Vector((seed * 1.37 % 50, seed * 2.11 % 50, seed * 0.73 % 50))
-    nx, ny, nz = 72, 36, 170
+    nx, ny, nz = 48, 24, 104
     # Ett varv runt påsen: fram, höger, bak, vänster.
     ring = (
         [(-1 + 2 * i / nx, -1) for i in range(nx)]
@@ -186,37 +224,20 @@ def bag(slug, loc=(0, 0, 0), rot=0.0, seed=None):
     verts, uvs = [], []
     for j in range(nz + 1):
         t = j / nz
-        z = t * HEIGHT
-        close = smooth(0.66, 0.905, t)  # hur långt påsen har smalnat av mot svetsen
-        d = DEPTH / 2 * (1 - close) + 0.006
+        close = smooth(0.64, 0.915, t)  # hur långt påsen har smalnat av mot svetsen
+        d = DEPTH / 2 * (1 - close) + 0.005
         w = WIDTH / 2 * (0.955 + 0.045 * close)
-        fill = smooth(0, 0.12, t) * (1 - smooth(0.62, 0.86, t))
-        foot = 1 - smooth(0, 0.035, t)
         for u, v in ring:
-            # Rundade hörn.
-            k = 9 - 3 * fill
-            norm = (abs(u) ** k + abs(v) ** k) ** (1 / k)
+            norm = (abs(u) ** 9 + abs(v) ** 9) ** (1 / 9)
             x, y = u / norm * w, v / norm * d
-            # Innehållet buktar ut fram- och baksidan.
-            y += math.copysign(1, v) * abs(v) ** 3 * 0.05 * fill * (1 - u * u)
             # Sidorna viks in mellan fram- och baksidan när påsen smalnar av.
-            fold = smooth(0.42, 0.88, t) * 0.17
             if abs(u) > 0.97:
-                x -= math.copysign(1, u) * fold * (1 - abs(v)) ** 0.9
-            x -= u * 0.03 * foot
-            y -= v * 0.03 * foot
-            p = Vector((x, y, z))
-            # Veck: små i mitten, tydligare där påsen dras ihop och längs kanterna.
-            q = Vector((x * 2.3, y * 2.3 * (1 - close), z * 1.5)) + off
-            loose = 0.25 + 0.95 * smooth(0.5, 0.74, t) + 0.35 * abs(u) ** 4
-            dent = noise.fractal(q, 1.0, 2.0, 3) * 0.016 * loose
-            crease = (0.5 - abs(noise.noise(Vector((x * 5.5 + z * 2.2, y * 3 * (1 - close), z * 2.6)) + off))) * 0.02 * loose
-            amount = (dent - crease) * (1 - smooth(0.84, 0.905, t)) * smooth(0, 0.05, t)
-            # Där påsen är tunn följs fram- och baksidan åt, annars skulle de gå igenom varandra.
-            y += amount * abs(v) ** 2 * (math.copysign(1, v) * (1 - close) - close * 1.4)
-            x += math.copysign(1, u) * amount * 0.5 * abs(u) ** 6
+                x -= math.copysign(1, u) * smooth(0.42, 0.88, t) * 0.17 * (1 - abs(v)) ** 0.9
+            # Små ojämnheter bestämmer var vecken börjar, olika för varje påse.
+            y += noise.noise(Vector((x * 3, y * 3 * (1 - close), t * 5)) + off) * 0.014 * smooth(0, 0.1, t) * (1 - close)
             # Överkanten är aldrig helt rak.
-            y += 0.03 * smooth(0.8, 1, t) * noise.noise(Vector((x * 1.6, 3.3, 0)) + off)
+            y += 0.05 * smooth(0.78, 1, t) * noise.noise(Vector((x * 1.5, 3.3, 0)) + off)
+            z = t * HEIGHT + 0.012 * smooth(0.9, 1, t) * noise.noise(Vector((x * 1.3, 7.7, 0)) + off)
             verts.append((x, y, z))
             uvs.append((min(0.999, max(0.001, x / WIDTH + 0.5)), t))
     faces, mats = [], []
@@ -226,17 +247,15 @@ def bag(slug, loc=(0, 0, 0), rot=0.0, seed=None):
             faces.append((j * n + i, j * n + k, (j + 1) * n + k, (j + 1) * n + i))
             mats.append(1 if nx + ny <= i < 2 * nx + ny else 0)
     faces.append(tuple(reversed(range(n))))
-    mats.append(0)
     faces.append(tuple(nz * n + i for i in range(n)))
-    mats.append(0)
+    mats += [0, 0]
     me = bpy.data.meshes.new(slug)
     me.from_pydata(verts, [], faces)
     layer = me.uv_layers.new()
     for poly in me.polygons:
         poly.material_index = mats[poly.index]
         for li in poly.loop_indices:
-            vi = me.loops[li].vertex_index
-            u, t = uvs[vi]
+            u, t = uvs[me.loops[li].vertex_index]
             if mats[poly.index] == 1:
                 u = 1 - u
             elif nx <= poly.index % n < nx + ny:
@@ -244,25 +263,81 @@ def bag(slug, loc=(0, 0, 0), rot=0.0, seed=None):
             elif poly.index % n >= 2 * nx + ny:
                 u = 0.001
             layer.data[li].uv = (u, t)
-    prints = []
-    for side in ("front", "back"):
-        key = f"{slug}-{side}"
-        prints.append(
-            bpy.data.materials.get(key)
-            or material(key, rough=0.42, image=os.path.join(PRINT_DIR, key + ".png"), bump=0.06, bump_scale=9, coat=0.12)
-        )
+    prints = [bpy.data.materials.get(f"{slug}-{s}") or bag_material(f"{slug}-{s}") for s in ("front", "back")]
     body = add_object(slug, me, prints)
 
-    # Räfflor i svetsen och en ventil som släpper ut gas från nyrostade bönor.
-    parts = [body]
-    ring_mat = bpy.data.materials.get("ventil") or material("ventil", (0.75, 0.75, 0.75), 0.35)
-    front = min((v for v in verts if abs(v[0]) < 0.02 and abs(v[2] - 0.76 * HEIGHT) < 0.02), key=lambda v: v[1])
-    above = min((v for v in verts if abs(v[0]) < 0.02 and abs(v[2] - 0.79 * HEIGHT) < 0.02), key=lambda v: v[1])
-    slope = 90 - math.degrees(math.atan2(above[1] - front[1], above[2] - front[2]))
-    valve = lathe("ventil", [(0, 0.006), (0.018, 0.006), (0.02, 0.004), (0.03, 0.004), (0.036, 0.007), (0.042, 0.005), (0.043, 0)], ring_mat, 48)
-    valve.matrix_world = Matrix.Translation((0, front[1] - 0.012, front[2])) @ Matrix.Rotation(math.radians(slope), 4, "X")
-    parts.append(valve)
+    crumple(body, [i for i in range(len(verts)) if i // n >= 0.915 * nz or i // n <= 1])
+    parts = [body, valve(body, prints[0])]
     return group(parts, loc, rot)
+
+
+def crumple(body, pinned, frames=30):
+    """Fyller påsen inifrån. Folien är lite för stor för formen, så den lägger sig i veck."""
+    g = body.vertex_groups.new(name="fast")
+    g.add(pinned, 1, "REPLACE")
+    mod = body.modifiers.new("folie", "CLOTH")
+    s = mod.settings
+    s.quality, s.mass, s.air_damping = 8, 0.3, 4
+    s.tension_stiffness = s.compression_stiffness = 40
+    s.shear_stiffness = 30
+    s.bending_stiffness = 0.6
+    s.use_pressure, s.uniform_pressure_force = True, 1.2
+    s.shrink_min = -0.03
+    s.vertex_group_mass = "fast"
+    s.effector_weights.gravity = 0
+    mod.point_cache.frame_end = frames
+    sc = bpy.context.scene
+    for f in range(1, frames + 1):
+        sc.frame_set(f)
+    done = bpy.data.meshes.new_from_object(body.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    body.modifiers.clear()
+    body.data = done
+    done.polygons.foreach_set("use_smooth", [True] * len(done.polygons))
+    sc.frame_set(1)
+
+    # Simuleringen trycker ihop materialet lite i sidled, vilket riktig folie inte gör. Trycket
+    # läggs därför mest rakt framifrån, så att solen blir rund och texten rak.
+    layer = done.uv_layers[0].data
+    for poly in done.polygons:
+        for li in poly.loop_indices:
+            x, _, z = done.vertices[done.loops[li].vertex_index].co
+            u, t = layer[li].uv
+            if 0.001 < u < 0.999:
+                straight = min(0.999, max(0.001, 0.5 + (x if poly.material_index == 0 else -x) / WIDTH))
+                u += (straight - u) * 0.85
+            layer[li].uv = (u, t + (z / HEIGHT - t) * 0.85)
+
+
+def valve(body, print_mat):
+    """Ventilen som släpper ut gas från nyrostade bönor: en låg rund plastdel med ett litet hål."""
+    me, z0, r = body.data, 0.8 * HEIGHT, 0.066
+    near = [v for v in me.vertices if v.co.y < 0 and math.hypot(v.co.x, v.co.z - z0) < 2.6 * r]
+    a = np.c_[[(v.co.x, v.co.z - z0, 1) for v in near]]
+    kx, kz, y0 = np.linalg.lstsq(a, np.array([v.co.y for v in near]), rcond=None)[0]
+    # Folien ligger plant där ventilen sitter fast.
+    for v in near:
+        flat = 1 - smooth(1.15 * r, 2.5 * r, math.hypot(v.co.x, v.co.z - z0))
+        v.co.y += (kx * v.co.x + kz * (v.co.z - z0) + y0 - v.co.y) * flat
+    sub = body.modifiers.new("finhet", "SUBSURF")
+    sub.levels = sub.render_levels = 2
+
+    img = next(n for n in print_mat.node_tree.nodes if n.type == "TEX_IMAGE").image
+    w, h = img.size
+    i = 4 * (int(h * 0.8) * w + w // 2)
+    srgb = img.pixels[i : i + 3]
+    color = [(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4) * 0.86 for c in srgb]
+    plastic = material(body.name + "-ventil", color, 0.42)
+    dark = bpy.data.materials.get("hål") or material("hål", (0.01, 0.01, 0.01), 0.9)
+    # Två låga ringar och ett litet hål i mitten.
+    rings = [(0, 0.002), (0.40, 0.002), (0.45, 0.0045), (0.52, 0.0045), (0.57, 0.002), (0.84, 0.002), (0.89, 0.005), (0.96, 0.005), (1, 0.002), (1, -0.004)]
+    disc = lathe("ventil", [(q * r, z) for q, z in rings], plastic, 64)
+    hole = lathe("hål", [(0, 0.0003), (0.07 * r, 0.0003), (0.07 * r, 0)], dark, 16)
+    hole.location = (0, 0, 0.002)
+    holes = [disc, hole]
+    e = group(holes)
+    normal = Vector((kx, -1, kz)).normalized()
+    e.matrix_world = Matrix.Translation(Vector((0, y0, z0)) + normal * 0.002) @ normal.to_track_quat("Z", "Y").to_matrix().to_4x4()
+    return e
 
 
 BEAN_MESHES = []

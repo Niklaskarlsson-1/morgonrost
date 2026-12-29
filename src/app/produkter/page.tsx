@@ -238,7 +238,7 @@ function Pagination({ f, page, pageCount }: { f: Filters; page: number; pageCoun
 
 function ListingSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Laddar produkter">
+    <div role="status" aria-busy="true" aria-label="Laddar produkter">
       <div className="skeleton h-4 w-40" />
       <div className="skeleton mt-6 h-12 w-64" />
       <div className="mt-8 grid gap-8 lg:grid-cols-[240px_1fr] lg:gap-12">

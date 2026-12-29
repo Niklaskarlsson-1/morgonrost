@@ -3,6 +3,7 @@ import { ProductImage } from '@/components/ProductImage';
 import { ProductGrid } from '@/components/product/ProductCard';
 import { RoastSun } from '@/components/product/RoastSun';
 import { fromPrice, getProduct, PRODUCTS, ROASTS } from '@/lib/catalog';
+import { imageUrl } from '@/lib/image-loader';
 import { formatPrice } from '@/lib/money';
 
 // Startsidan bygger bara på katalogen, så den förrenderas helt vid bygget.
@@ -29,9 +30,9 @@ export default function Home() {
       <section className="relative isolate overflow-hidden bg-sky">
         {/* Två bilder med olika beskärning. Rubriken ligger på den tomma ytan i båda. */}
         <picture>
-          <source media="(min-width: 768px)" srcSet="/bilder/hero-1200.webp 1200w, /bilder/hero-2400.webp 2400w" sizes="100vw" width={2400} height={1160} />
+          <source media="(min-width: 768px)" srcSet={`${imageUrl('hero', 1200)} 1200w, ${imageUrl('hero', 2400)} 2400w`} sizes="100vw" width={2400} height={1160} />
           <img
-            src="/bilder/hero-mobil-1000.webp"
+            src={imageUrl('hero-mobil', 1000)}
             alt="Kaffepåsar i starka färger med en soluppgång på varje, i lågt morgonljus."
             width={1000}
             height={1560}

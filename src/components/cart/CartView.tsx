@@ -14,7 +14,7 @@ export function CartView() {
   const totals = priceCart(useCartItems());
 
   if (!ready) {
-    return <div className="skeleton h-64 w-full" aria-busy="true" aria-label="Laddar varukorgen" />;
+    return <div className="skeleton h-64 w-full" role="status" aria-busy="true" aria-label="Laddar varukorgen" />;
   }
 
   if (totals.lines.length === 0) {

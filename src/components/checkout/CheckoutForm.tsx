@@ -341,7 +341,7 @@ function Row({ label, value, highlight, small }: { label: string; value: string;
 
 export function CheckoutSkeleton() {
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_400px]" aria-busy="true" aria-label="Laddar kassan">
+    <div className="grid gap-10 lg:grid-cols-[1fr_400px]" role="status" aria-busy="true" aria-label="Laddar kassan">
       <div className="space-y-6">
         {Array.from({ length: 4 }, (_, i) => (
           <div key={i} className="skeleton h-40 w-full" />

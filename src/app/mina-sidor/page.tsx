@@ -16,7 +16,14 @@ export const metadata: Metadata = {
 export default function AccountPage() {
   return (
     <div className="container-page py-10">
-      <Suspense fallback={<div className="skeleton h-96 w-full" aria-busy="true" aria-label="Laddar Mina sidor" />}>
+      <Suspense
+        fallback={
+          <>
+            <h1 className="mb-10 text-4xl">Mina sidor</h1>
+            <div className="skeleton h-96 w-full" role="status" aria-busy="true" aria-label="Laddar ordrarna" />
+          </>
+        }
+      >
         <AccountContent />
       </Suspense>
     </div>

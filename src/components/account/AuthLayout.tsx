@@ -14,7 +14,7 @@ export function AuthLayout({ title, intro, children }: { title: string; intro: s
 
 export function AuthFormSkeleton() {
   return (
-    <div className="space-y-5" aria-busy="true" aria-label="Laddar formuläret">
+    <div className="space-y-5" role="status" aria-busy="true" aria-label="Laddar formuläret">
       <div className="skeleton h-16 w-full" />
       <div className="skeleton h-16 w-full" />
       <div className="skeleton h-12 w-full" />

@@ -65,7 +65,7 @@ export default function ProductPage({ params }: PageProps<'/produkt/[slug]'>) {
 
 function ProductSkeleton() {
   return (
-    <div className="container-page py-8" aria-busy="true" aria-label="Laddar produkten">
+    <div className="container-page py-8" role="status" aria-busy="true" aria-label="Laddar produkten">
       <div className="skeleton h-4 w-56" />
       <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
         <div className="skeleton aspect-square w-full rounded-lg" />

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function OrderPage({ params, searchParams }: PageProps<'/order/[token]'>) {
   return (
     <div className="container-page py-10">
-      <Suspense fallback={<div className="skeleton h-96 w-full" aria-busy="true" aria-label="Laddar ordern" />}>
+      <Suspense fallback={<div className="skeleton h-96 w-full" role="status" aria-busy="true" aria-label="Laddar ordern" />}>
         {Promise.all([params, searchParams]).then(([{ token }, sp]) => (
           <OrderContent token={token} isNew={sp.ny === '1'} />
         ))}
