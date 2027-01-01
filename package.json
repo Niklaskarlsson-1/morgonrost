@@ -35,7 +35,7 @@
     "embedded-postgres": "^17.12.0-beta.19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
-    "prisma": "^6.19.3",
+    "prisma": "^8.0.1",
     "sharp": "^0.35.6",
     "tailwindcss": "4.3.5",
     "tsx": "^4.23.16",
